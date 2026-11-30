@@ -33,13 +33,16 @@ beforeEach(function (): void {
 
 /**
  * Las direcciones a localhost que aparecen en la respuesta y no empiezan
- * por APP_URL. Livewire escribe las suyas en JSON, con las barras escapadas.
+ * por APP_URL. Livewire escribe las suyas en JSON, con las barras escapadas,
+ * y las versiones nuevas dejan la URL de la página en el snapshot, dentro de un
+ * atributo HTML: sin decodificar, el &quot; que la cierra quedaría pegado a ella.
  *
  * @return list<string>
  */
 function direccionesSinElPuerto(TestResponse $respuesta): array
 {
-    $texto = str_replace('\\/', '/', (string) $respuesta->getContent()).' '.$respuesta->headers->get('Location', '');
+    $contenido = html_entity_decode(str_replace('\\/', '/', (string) $respuesta->getContent()), ENT_QUOTES | ENT_HTML5);
+    $texto = $contenido.' '.$respuesta->headers->get('Location', '');
 
     preg_match_all('#https?://[^\s"\'<>)]+#i', $texto, $coincidencias);
 
