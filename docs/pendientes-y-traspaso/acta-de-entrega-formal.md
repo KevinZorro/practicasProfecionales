@@ -19,7 +19,7 @@ lang: es-CO
 | Versión del documento | 1.2 |
 | Entrega | Kevin David Zorro Hernández, practicante de Ingeniería de Sistemas |
 | Recibe | Ing. Arturo Zambrano Contreras, jefe inmediato y administrador del servidor |
-| Documento relacionado | Estado, pendientes y traspaso del sistema (v1.0) |
+| Documento relacionado | Estado, pendientes y traspaso del sistema (v1.1) |
 | Normas de referencia | ISO/IEC/IEEE 12207:2017, proceso de transición (6.4.10); ISO/IEC/IEEE 14764:2022, traspaso al mantenimiento |
 
 ## Control de versiones
@@ -70,7 +70,7 @@ Lo que queda pendiente y de quién depende está en el documento *Estado, pendie
 
 # 3. Cómo se entrega el código
 
-El código se desarrolló en un repositorio de GitHub de la cuenta personal del practicante (`KevinZorro/practicasProfecionales`, público, unos 420 commits y 110 *pull requests* desde el 3 de septiembre de 2026). Como el ingeniero no usa GitHub, la entrega es un **archivo zip** que se envía por correo y no depende de ninguna cuenta:
+El código se desarrolló en un repositorio de GitHub de la cuenta personal del practicante (`KevinZorro/practicasProfecionales`, público, unos 380 commits en `main` y 112 *pull requests* desde el 3 de septiembre de 2026). Como el ingeniero no usa GitHub, la entrega es un **archivo zip** que se envía por correo y no depende de ninguna cuenta:
 
 | Contenido del zip | Qué es |
 |---|---|
