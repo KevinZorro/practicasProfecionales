@@ -458,7 +458,7 @@ Si hay que detener el envío (por ejemplo, la cuenta fue bloqueada), ponga `MAIL
 | Archivos subidos | `storage/app/public` y `storage/app/private` | `tar` (lo hace `nativo.sh copia`) |
 | El `.env` | `/var/www/laboratorio/.env` | A mano, una vez y cada vez que cambie |
 
-*Importante:* **guarde el `.env` aparte, en un lugar seguro** (el gestor de contraseñas o una carpeta cifrada del área de sistemas). Sin la `APP_KEY` que contiene, los documentos cifrados de una copia no se pueden leer.
+*Importante:* **el `.env` no entra en la copia.** Guárdelo aparte, como explica el capítulo 1 del acta de entrega: sin su `APP_KEY`, los documentos cifrados de una copia no se pueden leer.
 
 ## 10.2 Estado actual
 
