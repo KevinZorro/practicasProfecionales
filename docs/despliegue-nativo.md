@@ -2,6 +2,8 @@
 
 Para servidores donde no se permite Docker (ADR 0010). La instalación con Docker sigue en `docs/instalacion-en-el-servidor.md`. Aquí PHP-FPM y nginx son los del sistema, y PostgreSQL está en otra máquina.
 
+El manual completo para el administrador del servidor, con instalación, actualización, vuelta atrás y verificación paso a paso, está en `docs/manual-instalacion-despliegue/`.
+
 ## Lo que tiene que dejar el administrador del servidor
 
 Una sola vez, con `sudo`. Todo lo demás lo hace `./nativo.sh` sin privilegios.
