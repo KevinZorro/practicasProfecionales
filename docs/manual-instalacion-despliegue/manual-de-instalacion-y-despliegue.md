@@ -267,7 +267,7 @@ $ nano .env
 
 Como mínimo: `APP_URL` y `DB_PASSWORD`. La sección 6 explica cada variable.
 
-**Importante.** Guarde una copia del `.env` **fuera del servidor**, en un lugar seguro (por ejemplo, un gestor de contraseñas del área de sistemas). Si se pierde la `APP_KEY`, los números de documento de los usuarios, que están cifrados con ella, no se pueden recuperar.
+**Importante.** Guarde una copia del `.env` **fuera del servidor**, como explica el capítulo 1 del acta de entrega. Si se pierde la `APP_KEY`, los documentos de identidad de los usuarios, que están cifrados con ella, no se pueden recuperar.
 
 ## 5.3 Instalar
 
