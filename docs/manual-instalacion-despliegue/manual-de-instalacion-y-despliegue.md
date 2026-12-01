@@ -2,8 +2,8 @@
 title: "Manual técnico de instalación y despliegue"
 subtitle: "Plataforma del Laboratorio de Simulación Clínica"
 organizacion: "Facultad de Ciencias de la Salud · Universidad Francisco de Paula Santander"
-version: "1.0"
-fecha: "30 de noviembre de 2026"
+version: "1.1"
+fecha: "1 de diciembre de 2026"
 lang: es-CO
 ---
 
@@ -16,7 +16,7 @@ lang: es-CO
 | Título | Manual técnico de instalación y despliegue |
 | Sistema | Plataforma web del Laboratorio de Simulación Clínica |
 | Organización | Laboratorio de Simulación Clínica, Facultad de Ciencias de la Salud, UFPS (Cúcuta) |
-| Versión del documento | 1.0 |
+| Versión del documento | 1.1 |
 | Versión del software descrita | Rama principal (`main`) del repositorio a 30 de noviembre de 2026 |
 | Público | Administrador del servidor y quien mantenga la plataforma |
 | Autor | Kevin David Zorro Hernández, practicante de Ingeniería de Sistemas |
@@ -28,6 +28,7 @@ lang: es-CO
 | Versión | Fecha | Autor | Cambios |
 |---|---|---|---|
 | 1.0 | 30/11/2026 | Kevin David Zorro Hernández | Primera versión, escrita a partir de `nativo.sh`, `.env.nativo.example` y la instalación del servidor sandbox. |
+| 1.1 | 01/12/2026 | Kevin David Zorro Hernández | Sin repeticiones con el manual de operación: la restauración, el paso a `https` y las fallas de funcionamiento quedan allí. Código entregado por zip y repositorio institucional. |
 
 ## Cómo mantener este manual al día
 
@@ -37,6 +38,8 @@ La fuente de este manual es `docs/manual-instalacion-despliegue/manual-de-instal
 
 | Documento | Dónde está | Para qué |
 |---|---|---|
+| Manual de operación y soporte | `docs/manual-operacion-soporte/` | Operación diaria, copias y restauración, correo, dominio y `https`, fallas en funcionamiento. |
+| Manual del desarrollador | `docs/manual-desarrollador/` | Cambiar el código: entorno local, estructura, pruebas y publicación. |
 | Manual de usuario del administrador | `docs/manual-administrador/` | Uso de la plataforma con el rol ADMIN. |
 | Guía corta del despliegue nativo | `docs/despliegue-nativo.md` | Resumen técnico de este manual, pensado para desarrolladores. |
 | Decisión de arquitectura 0010 | `docs/decisions/0010-despliegue-nativo-sin-docker.md` | Por qué el servidor corre sin Docker y qué consecuencias tiene. |
@@ -83,7 +86,7 @@ El administrador del servidor de la UFPS y cualquier persona que herede el mante
 | 10. Volver a una versión anterior | Qué hacer si una actualización sale mal. |
 | 11. Verificar la instalación | Comprobaciones automáticas y manuales. |
 | 12. Problemas comunes | Síntoma, causa y solución. |
-| 13. Cuando haya dominio y `https` | Los cambios que quedan pendientes. |
+| 13. Cuando haya dominio y `https` | A dónde remitirse. |
 | 14. Glosario | Términos técnicos usados. |
 | 15. Soporte y contacto | A quién acudir. |
 | Anexos | Referencia de `nativo.sh`, nginx completo y listas de chequeo. |
@@ -141,7 +144,7 @@ cd /var/www/laboratorio
 | Archivos que suben los usuarios | `storage/app/public` (imágenes y videos de la portada) y `storage/app/private` (formatos de confidencialidad firmados) | Escribe `www-data` |
 | Registros de la aplicación | `storage/logs/laravel-AAAA-MM-DD.log` (se guardan 14 días) | — |
 | Tareas en segundo plano | `crontab` de `deploy_dev` | `deploy_dev` |
-| Repositorio | `https://github.com/KevinZorro/practicasProfecionales`, rama `main` | — |
+| Repositorio | Hoy `https://github.com/KevinZorro/practicasProfecionales` (público), rama `main`. Cuando la universidad tenga su repositorio, se cambia como dice el manual del desarrollador, sección 3.3. | — |
 
 ## 3.3 Por qué sin Docker
 
@@ -248,7 +251,7 @@ $ cd /var/www/laboratorio
 $ git checkout main
 ```
 
-Si el repositorio es privado, se necesita una llave de despliegue (*deploy key*) de solo lectura agregada en GitHub, o un token, y clonar con la dirección SSH (`git@github.com:KevinZorro/practicasProfecionales.git`).
+Use la dirección del repositorio vigente: la de arriba mientras exista, o la del repositorio institucional. Si es privado, se necesita una llave de despliegue (*deploy key*) de solo lectura o un token, y clonar con la dirección SSH. Sin acceso a ningún repositorio, se clona desde el *bundle* que viene en el zip de entrega: `git clone -b main practicasProfecionales-historial-completo.bundle laboratorio`.
 
 ## 5.2 Crear el `.env`
 
@@ -425,7 +428,7 @@ $ grep ^APP_URL .env
 
 # 8. Actualizar a una versión nueva
 
-Una versión nueva es un cambio que ya está en la rama `main` de GitHub (un *pull request* aceptado).
+Una versión nueva es un cambio que ya está en la rama `main` del repositorio (un *pull request* aceptado). Sin repositorio en línea, el manual del desarrollador (sección 3.4) explica cómo traerla con un *bundle*.
 
 ## 8.1 Antes de actualizar
 
@@ -444,7 +447,7 @@ Una versión nueva es un cambio que ya está en la rama `main` de GitHub (un *pu
 
    Debe decir «nothing to commit, working tree clean». Si aparecen archivos modificados, no actualice hasta saber por qué (sección 12).
 
-4. Si `DIRECTORIO_COPIAS` está vacío, haga una copia de la base a mano (ver 10.4) antes de seguir.
+4. Si `DIRECTORIO_COPIAS` está vacío, `actualizar` no hace copia: configúrelo (sección 6.8) y corra `./nativo.sh copia`, o haga un `pg_dump` a mano (*Manual técnico de la base de datos*, sección 9.2) antes de seguir.
 
 ## 8.2 Actualizar
 
@@ -573,30 +576,7 @@ Deshacer una migración que agregó una columna o una tabla **borra lo que se gu
 
 ## 10.4 Restaurar la copia de antes de actualizar
 
-Si `DIRECTORIO_COPIAS` está configurado, `actualizar` dejó una copia en `DIRECTORIO_COPIAS/AAAA-MM-DD_HHMM/` con:
-
-| Archivo | Contenido |
-|---|---|
-| `base-de-datos.dump` | La base completa (`pg_dump -Fc`). |
-| `archivos-publicos.tar.gz` | Imágenes y videos de la portada (`storage/app/public`). |
-| `archivos-privados.tar.gz` | Formatos de confidencialidad firmados (`storage/app/private`). |
-| `SHA256SUMS` | Sumas para comprobar que los archivos no están dañados. |
-
-Para hacer una copia a mano en cualquier momento: `./nativo.sh copia` (necesita `DIRECTORIO_COPIAS`).
-
-Restaurar **reemplaza todo lo que hay** en la base por el contenido de la copia: se pierde lo que se hizo después. Pasos:
-
-```bash
-$ php artisan down
-$ cd <DIRECTORIO_COPIAS>/<AAAA-MM-DD_HHMM>
-$ sha256sum -c SHA256SUMS
-$ pg_restore --no-owner --clean --if-exists -h 172.18.222.232 -U testlab -d laboratorio base-de-datos.dump
-$ tar -xzf archivos-publicos.tar.gz -C /var/www/laboratorio/storage/app/public
-$ tar -xzf archivos-privados.tar.gz -C /var/www/laboratorio/storage/app/private
-$ cd /var/www/laboratorio
-```
-
-(`pg_restore` pide la contraseña de `testlab`. Si se configuró un dueño separado, use ese usuario en `-U`.) Luego siga con 10.2 para dejar el código en la versión que corresponde a esa copia.
+Si `DIRECTORIO_COPIAS` está configurado, `actualizar` dejó una copia en `DIRECTORIO_COPIAS/AAAA-MM-DD_HHMM/`, hecha justo antes de migrar. Restáurela con el procedimiento del *Manual de operación y soporte*, sección 10.6, y luego siga con 10.2 para dejar el código en la versión que corresponde a esa copia. Restaurar reemplaza todo lo que hay en la base: se pierde lo que se hizo después de la copia.
 
 # 11. Verificar la instalación
 
@@ -637,51 +617,24 @@ Después de instalar o actualizar, por el navegador (con el túnel abierto):
 
 # 12. Problemas comunes
 
+Aquí están los problemas propios de instalar y actualizar. Las fallas de la plataforma en funcionamiento (no abre, `502`, `500`, base de datos, correo, página sin estilos) están en el *Manual de operación y soporte*, capítulo 14.
+
 | Síntoma | Causa probable | Qué hacer |
 |---|---|---|
 | `git pull no pudo traer la versión nueva` | Hay archivos cambiados a mano en el servidor, o el código está en una versión fija (10.2). | `git status` y `git diff` para ver qué cambió. Si el cambio no se necesita: `git checkout -- <archivo>`. Si está en versión fija: `git checkout main`. Nunca edite el código en el servidor: los cambios van por GitHub. |
 | La plataforma se quedó «en mantenimiento» | Un paso de `actualizar` falló. | Leer el error en la terminal, corregir y `./nativo.sh actualizar --sin-git`. Abrir con `php artisan up` solo si se sabe que funciona. |
 | `composer install` o `npm ci` fallan al descargar | Sin salida a internet, o GitHub/npm caídos. | Probar `curl -I https://github.com` y `curl -I https://registry.npmjs.org`. Reintentar más tarde. |
 | `npm run build` se detiene con *JavaScript heap out of memory* | Poca memoria en el servidor. | `NODE_OPTIONS=--max-old-space-size=1024 ./nativo.sh actualizar --sin-git`. |
-| La página sale sin estilos | Se entró por una dirección distinta de `APP_URL`, o falta `public/build`. | Entrar por `APP_URL` (sección 7). Si falta `public/build`: `./nativo.sh actualizar --sin-git`. |
-| `502 Bad Gateway` | PHP-FPM está detenido o el socket de nginx no coincide. | `systemctl status php8.3-fpm` (con `sudo`) y revisar `fastcgi_pass` en nginx. |
-| `500 Server Error` | Error de la aplicación. | `tail -n 100 storage/logs/laravel-$(date +%F).log`. Nunca ponga `APP_DEBUG=true` para verlo. |
 | `Permission denied` en `storage/logs` o `bootstrap/cache` | Archivos creados por otro usuario. | `./nativo.sh actualizar --sin-git` ajusta los propios. Los de `www-data` solo los cambia el administrador con `sudo` (o mejor, agregar `deploy_dev` al grupo, 4.3). |
-| No conecta con la base | Contraseña, `pg_hba.conf`, firewall o `DB_HOST`. | `psql -h 172.18.222.232 -U testlab -d laboratorio`. Si `psql` tampoco entra, el problema está en la base o la red, no en la aplicación. |
 | Una migración falla | Datos que no cumplen una restricción nueva, o permisos del usuario. | Leer el mensaje: dice la tabla y la restricción. La plataforma queda en mantenimiento; corrija y repita, o vuelva atrás (sección 10). |
 | Cambié el `.env` y no pasa nada | La configuración está en caché. | `php artisan optimize`. |
 | `No application encryption key has been specified` | Falta `APP_KEY` en el `.env`. | Si es una instalación nueva: `./nativo.sh configurar`. Si ya había datos, **restaure el `.env` guardado**: una clave nueva no descifra los datos viejos. |
 | Subir un video falla con `413` | `client_max_body_size` de nginx menor de 36M. | Corregir nginx (4.2) y recargarlo. |
 | Subir un video falla de otra forma justo después de instalar | `public/.user.ini` tarda hasta 5 minutos en leerse. | Esperar 5 minutos y reintentar. |
-| Los correos no salen | Falta el cron, la cola falló, o la contraseña de aplicación cambió. | `crontab -l`; `php artisan queue:failed`; `php artisan correos:muestra <correo>` dice el error SMTP. Ver el *Manual de operación y soporte*. |
 
 # 13. Cuando haya dominio y `https`
 
-Hoy el servidor no tiene dominio ni `https`, y eso es un pendiente del área de sistemas de la UFPS, no de la plataforma. Cuando lo haya, el `https` lo termina el proxy de la universidad (decisión 0006) y en el servidor se cambia solo el `.env`:
-
-| Variable | Valor nuevo |
-|---|---|
-| `APP_URL` | `https://<dominio>` |
-| `SESSION_SECURE_COOKIE` | `true` |
-| `PROXIES_DE_CONFIANZA` | IP del proxy de la universidad |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Credenciales creadas en Google Cloud con la dirección de retorno `https://<dominio>/acceso/google/volver` |
-| `GOOGLE_DOMINIO_INSTITUCIONAL` | `ufps.edu.co` |
-
-Y después:
-
-```bash
-$ php artisan optimize
-$ ./nativo.sh verificar
-```
-
-**Nota.** Compruebe la ruta de retorno exacta de Google con `php artisan route:list --path=acceso` antes de registrarla en Google Cloud.
-
-Otros pendientes que tocan el despliegue, con su detalle en el *Documento de pendientes y traspaso*:
-
-- Agregar `deploy_dev` al grupo `www-data` (4.3).
-- Separar el dueño de la base del usuario de la aplicación (6.4).
-- Copia de seguridad del servidor de base de datos `172.18.222.232`, que el área de sistemas aceptó programar, además de la que hace `nativo.sh`.
-- Correo saliente desde una cuenta institucional o *no-reply* (6.6).
+El paso a dominio propio solo cambia el `.env` y, según dónde se termine el `https`, el sitio de nginx. El procedimiento completo, con la entrada con Google, está en el *Manual de operación y soporte*, capítulo 11. Los demás pendientes que tocan el despliegue (grupo `www-data`, `client_max_body_size`, copia del servidor de base de datos, correo institucional) están en el *Documento de estado, pendientes y traspaso*.
 
 # 14. Glosario
 
@@ -709,7 +662,7 @@ Otros pendientes que tocan el despliegue, con su detalle en el *Documento de pen
 | Necesidad | A quién acudir |
 |---|---|
 | Servidor, paquetes, nginx, red, dominio, `https`, base de datos | Área de sistemas de la UFPS (administrador del servidor). |
-| Errores del software o cambios en la plataforma | Quien mantenga el código. La documentación técnica está en el repositorio: `README.md`, `CLAUDE.md` y `docs/`. |
+| Errores del software o cambios en la plataforma | Quien mantenga el código, con el *Manual del desarrollador*. |
 | Uso de la plataforma | Manual de usuario de cada rol. |
 
 Al reportar un problema, incluya: qué comando corrió, la salida completa de la terminal, la versión (`git log -1 --oneline`) y las últimas líneas del registro de ese día. **Nunca envíe el `.env` ni contraseñas** por correo o chat.

@@ -2,8 +2,8 @@
 title: "Manual de usuario del administrador"
 subtitle: "Plataforma del Laboratorio de Simulación Clínica"
 organizacion: "Facultad de Ciencias de la Salud · Universidad Francisco de Paula Santander"
-version: "1.0"
-fecha: "26 de noviembre de 2026"
+version: "1.1"
+fecha: "1 de diciembre de 2026"
 lang: es-CO
 ---
 
@@ -16,7 +16,7 @@ lang: es-CO
 | Título | Manual de usuario del administrador de la plataforma |
 | Sistema | Plataforma web del Laboratorio de Simulación Clínica |
 | Organización | Laboratorio de Simulación Clínica, Facultad de Ciencias de la Salud, UFPS (Cúcuta) |
-| Versión del documento | 1.0 |
+| Versión del documento | 1.1 |
 | Versión del software descrita | Rama principal del repositorio a 25 de noviembre de 2026 (incluye el código de sala opcional) |
 | Público | Administrador de la plataforma (rol ADMIN) |
 | Autor | Kevin David Zorro Hernández, practicante de Ingeniería de Sistemas |
@@ -28,6 +28,7 @@ lang: es-CO
 | Versión | Fecha | Autor | Cambios |
 |---|---|---|---|
 | 1.0 | 26/11/2026 | Kevin David Zorro Hernández | Primera versión, escrita a partir del código de la plataforma. |
+| 1.1 | 01/12/2026 | Kevin David Zorro Hernández | Sin repetir lo que ya está en el manual de operación (tareas del servidor) ni lo que imprime `demo:preparar`. |
 
 ## Cómo mantener este manual al día
 
@@ -558,14 +559,7 @@ Qué crea:
 - Dos materias, cuatro casos clínicos y dos salas.
 - Una solicitud por cada camino del flujo.
 
-Todo lleva la marca `DEMO-` o `[Demo]`. El comando imprime qué hacer con cada cuenta para disparar cada correo:
-
-1. **Aprobar y asignar sala:** el administrativo acepta, coordinación aprueba, el administrativo asigna sala.
-2. **Rechazar:** el administrativo rechaza con un motivo.
-3. **Ya revisada:** coordinación aprueba o rechaza.
-4. **Ya aprobada sin sala:** asignar sala, reprogramar o cambiar de docente.
-5. **Sin formato intramural:** el aviso de las 6:00 a. m.
-6. **Contraseña:** «¿Olvidaste tu contraseña?» con cualquier cuenta.
+Todo lleva la marca `DEMO-` o `[Demo]`. El comando imprime, para cada cuenta, qué hacer para disparar cada correo.
 
 Consejos para la prueba:
 
@@ -689,13 +683,13 @@ La plataforma está preparada para sincronizar las cuentas con la base instituci
 |---|---|
 | Dudas de uso de la plataforma | Este manual; después, el administrador de la plataforma del laboratorio. |
 | Servidor caído, correos que no salen, dominio, `https`, copias de seguridad | Área de sistemas de la UFPS (administrador del servidor). |
-| Cambios en la plataforma o errores del software | Quien mantenga el código. La documentación técnica está en el repositorio: `README.md`, `CLAUDE.md` y la carpeta `docs/`. |
+| Cambios en la plataforma o errores del software | Quien mantenga el código, con el *Manual del desarrollador*. |
 
 Al reportar un problema, indique: qué estaba haciendo, con qué rol, la fecha y hora, el mensaje exacto que vio y, si puede, una captura de pantalla. **Nunca envíe contraseñas** por correo ni por chat.
 
 # Anexo A. Tareas en el servidor
 
-Este anexo es para quien tiene acceso a la consola del servidor. Los comandos se ejecutan desde la carpeta de la aplicación (`/var/www/laboratorio`). La guía completa está en `docs/despliegue-nativo.md`.
+Este anexo es para quien tiene acceso a la consola del servidor. Los comandos se ejecutan desde la carpeta de la aplicación (`/var/www/laboratorio`).
 
 | Tarea | Comando |
 |---|---|
@@ -710,9 +704,4 @@ Este anexo es para quien tiene acceso a la consola del servidor. Los comandos se
 | Comprobar la instalación | `./nativo.sh verificar` |
 | Volver a leer el `.env` después de cambiarlo | `php artisan optimize` |
 
-Notas:
-
-- **Cola y programador.** Los correos y el aviso de las 6:00 a. m. dependen del `cron` que instala `./nativo.sh cron`. Sin él, los correos no salen.
-- **Copias.** `./nativo.sh copia` guarda la base y los archivos; el `cron` la corre a las 2:30 a. m. si está configurada la carpeta de copias. Guarde el `.env` aparte: sin la clave de la aplicación se pierden los documentos cifrados.
-- **Registros.** Los errores de la aplicación están en `storage/logs/`.
-- **Secretos.** Las contraseñas de la base y del correo viven solo en el `.env` del servidor, nunca en el repositorio ni en este manual.
+El funcionamiento del servidor (cola de correos, copias, registros, contraseñas) está en el *Manual de operación y soporte*.

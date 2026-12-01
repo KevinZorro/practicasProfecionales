@@ -10,22 +10,15 @@ Un manual por cada rol distinto del ADMIN (el del ADMIN está en `docs/manual-ad
 | `manual-de-usuario-supervisor.md` | Docente supervisor |
 | `manual-de-usuario-estudiante.md` | Estudiante |
 
-- Los `.md` son la fuente: se editan aquí. Los `.pdf` son la versión para entregar, generada a partir de ellos.
+- Los `.md` son la fuente: se editan aquí. Los `.docx` y `.pdf` se generan a partir de ellos.
 - `img/`: capturas de la aplicación tomadas el 30/11/2026 con los datos del `DatosPruebaSeeder` (nombres inventados), a 1440 px de ancho (las de celular, 390 px).
-- `herramientas/`: lo que se usó para generar las capturas y los documentos.
+- `herramientas/capturas.js`: toma las capturas con Playwright.
 
 Cuando cambie una pantalla o una regla que un manual explica, actualice la sección, suba la versión y anote el cambio en «Control de versiones».
 
 ## Regenerar el Word y el PDF
 
-Con pandoc, python-docx y LibreOffice instalados:
-
-```bash
-python3 herramientas/generar.py docs/manuales-por-rol /tmp/manuales ruta/al/manual-de-usuario-administrador.docx
-python3 herramientas/indice_uno.py /tmp/manuales/*.docx   # actualiza el índice y exporta el PDF
-```
-
-`generar.py` convierte cada `.md` con pandoc usando el Word del manual del administrador como plantilla (estilos, pie de página y portada con el logo). `indice_uno.py` abre cada Word en LibreOffice, actualiza el índice, lo guarda y exporta el PDF.
+`python3 docs/manuales/construir.py coordinador administrativo docente supervisor estudiante` (ver `docs/manuales/README.md`).
 
 ## Volver a tomar las capturas
 

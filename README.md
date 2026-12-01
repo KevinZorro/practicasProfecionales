@@ -419,3 +419,5 @@ arriba con `docker compose logs -f node`.
 
 `CLAUDE.md`, en la raíz, contiene el contexto del dominio, los roles, las reglas
 de negocio y las convenciones de código. **Léelo antes de escribir código.**
+
+Los manuales de usuario y técnicos (instalación, operación, base de datos y el del desarrollador, para quien herede el código) están en Markdown, Word y PDF; el índice está en `docs/manuales/README.md`.

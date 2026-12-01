@@ -2,8 +2,8 @@
 title: "Manual de operación y soporte"
 subtitle: "Plataforma del Laboratorio de Simulación Clínica"
 organizacion: "Facultad de Ciencias de la Salud · Universidad Francisco de Paula Santander"
-version: "1.0"
-fecha: "30 de noviembre de 2026"
+version: "1.1"
+fecha: "1 de diciembre de 2026"
 lang: es-CO
 ---
 
@@ -16,7 +16,7 @@ lang: es-CO
 | Título | Manual de operación y soporte de la plataforma |
 | Sistema | Plataforma web del Laboratorio de Simulación Clínica |
 | Organización | Laboratorio de Simulación Clínica, Facultad de Ciencias de la Salud, UFPS (Cúcuta) |
-| Versión del documento | 1.0 |
+| Versión del documento | 1.1 |
 | Versión del software descrita | Rama principal del repositorio a 30 de noviembre de 2026, desplegada sin Docker con `nativo.sh` |
 | Público | Administrador del servidor y personal de soporte del área de sistemas |
 | Autor | Kevin David Zorro Hernández, practicante de Ingeniería de Sistemas |
@@ -28,6 +28,7 @@ lang: es-CO
 | Versión | Fecha | Autor | Cambios |
 |---|---|---|---|
 | 1.0 | 30/11/2026 | Kevin David Zorro Hernández | Primera versión, escrita a partir del código, de `nativo.sh` y de la instalación del servidor del laboratorio. |
+| 1.1 | 01/12/2026 | Kevin David Zorro Hernández | Sin repeticiones con el manual de instalación (variables del `.env`, permisos, túnel) ni con el documento de pendientes. El código ya no se da por alojado en GitHub. |
 
 ## Cómo mantener este manual al día
 
@@ -40,6 +41,8 @@ La fuente es `docs/manual-operacion-soporte/manual-de-operacion-y-soporte.md` en
 | Manual de usuario del administrador (rol ADMIN) | Uso de la plataforma desde el navegador. |
 | Manual técnico de instalación y despliegue | Instalar desde cero, actualizar y volver a una versión anterior. |
 | Manual de base de datos | Tablas, conexión e integración con los datos institucionales. |
+| Manual del desarrollador | Cambiar el código y publicar una versión nueva. |
+| Documento de estado, pendientes y traspaso | Lo que falta y de quién depende. |
 | `docs/despliegue-nativo.md` (repositorio) | Guía técnica corta del despliegue sin Docker. |
 | `docs/decisions/` (repositorio) | Por qué se tomó cada decisión de arquitectura (ADR). |
 
@@ -130,7 +133,7 @@ cron de deploy_dev ──► queue:work (envía correos)  y  schedule:run (aviso
 | Código de la aplicación | `/var/www/laboratorio`, dueño `deploy_dev` | `deploy_dev` |
 | Base de datos | PostgreSQL en `172.18.222.232`, base `laboratorio`, usuario `testlab` | Área de sistemas |
 | Cola y programador | `crontab` del usuario `deploy_dev` | `deploy_dev` |
-| Código fuente | GitHub, repositorio `KevinZorro/practicasProfecionales`, rama `main` | Quien mantenga el código |
+| Código fuente | Repositorio Git, rama `main` (hoy `KevinZorro/practicasProfecionales` en GitHub; ver *Manual del desarrollador*, capítulo 3) | Quien mantenga el código |
 
 *Nota:* la plataforma no usa Docker en este servidor (decisión ADR 0010). Los archivos `docker-compose*.yml` del repositorio son para desarrollo o para otro tipo de servidor y aquí no se usan.
 
@@ -139,7 +142,7 @@ cron de deploy_dev ──► queue:work (envía correos)  y  schedule:run (aviso
 | Ruta (desde `/var/www/laboratorio`) | Qué es | ¿Se respalda? |
 |---|---|---|
 | `.env` | Configuración y contraseñas del servidor. **Nunca va al repositorio.** | Sí, aparte y cifrado |
-| `nativo.sh` | Script de instalación, actualización, verificación, cron y copias | No (está en GitHub) |
+| `nativo.sh` | Script de instalación, actualización, verificación, cron y copias | No (está en el repositorio) |
 | `public/` | Lo único que nginx publica | No |
 | `public/.user.ini` | Topes de subida de PHP-FPM (lo escribe `nativo.sh`) | No |
 | `storage/app/public/` | Imágenes y videos de la portada, fotos del inventario | Sí |
@@ -155,29 +158,11 @@ cron de deploy_dev ──► queue:work (envía correos)  y  schedule:run (aviso
 | `deploy_dev` | Dueño del código; corre `nativo.sh`, `php artisan` y el `cron` | Sin `sudo` y fuera del grupo `www-data` |
 | `www-data` | Usuario con el que corren nginx y PHP-FPM | Escribe en `storage/` y `bootstrap/cache/` |
 
-Como `deploy_dev` no está en el grupo `www-data`, `nativo.sh` deja `storage/` y `bootstrap/cache/` escribibles por todos los usuarios del servidor. Sirve para el sandbox. **Para producción definitiva**, el administrador debe correr una vez:
-
-```bash
-# usermod -aG www-data deploy_dev
-```
-
-y después, como `deploy_dev` (en una sesión nueva), `./nativo.sh actualizar --sin-git` para que los permisos queden compartidos por grupo y el `.env` en `640`.
+Mientras `deploy_dev` no esté en el grupo `www-data`, `storage/` y `bootstrap/cache/` quedan escribibles por todos los usuarios del servidor. Sirve para el sandbox, no para producción: el arreglo está en el manual de instalación, sección 4.3 (pendiente P-06).
 
 ## 3.4 La configuración: el archivo `.env`
 
-Todo lo que cambia de un servidor a otro está en `/var/www/laboratorio/.env`. Las variables que más se tocan en la operación son:
-
-| Variable | Para qué | Valor actual o esperado |
-|---|---|---|
-| `APP_URL` | Dirección con la que se entra; de ella salen enlaces, estilos y los enlaces de los correos | `http://localhost:8080` mientras se use el túnel; `https://<dominio>` cuando lo haya |
-| `APP_DEBUG` | Muestra errores detallados | **Siempre `false`** en el servidor |
-| `APP_KEY` | Clave que cifra sesiones y documentos | No se cambia nunca. Si se pierde, se pierden los documentos cifrados |
-| `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Conexión a PostgreSQL | `172.18.222.232`, `laboratorio`, `testlab`, (secreta) |
-| `MAIL_*` | Correo saliente | Ver capítulo 9 |
-| `DIRECTORIO_COPIAS`, `COPIAS_RETENCION_DIAS` | Dónde y cuántos días se guardan las copias | Ver capítulo 10 |
-| `SESSION_SECURE_COOKIE` | Cookie solo por `https` | `false` hoy; `true` con `https` |
-| `PROXIES_DE_CONFIANZA` | IP del proxy que termina el `https` | Vacío hoy |
-| `GOOGLE_*` | Entrada con Google | Vacíos hoy |
+Todo lo que cambia de un servidor a otro está en `/var/www/laboratorio/.env`. Las variables que se tocan en la operación están en el Anexo B; qué significa cada una, en el manual de instalación, capítulo 6.
 
 *Importante:* **después de cambiar el `.env` hay que recargar la configuración**, porque la aplicación la guarda en caché:
 
@@ -207,9 +192,7 @@ Mientras el servidor no tenga dominio con `https`, se entra con un túnel SSH de
 ssh -N -L 8080:localhost:80 deploy_dev@172.18.223.17
 ```
 
-Con esa ventana abierta, la plataforma está en `http://localhost:8080` en el navegador de ese computador. Al cerrar la ventana se corta el acceso.
-
-*Importante:* la plataforma solo se ve bien por la dirección exacta de `APP_URL`. Si `APP_URL=http://localhost:8080` y alguien entra por `http://172.18.223.17`, la página sale sin estilos. No es una falla: es que la página pide sus archivos a `localhost:8080`. Ver capítulo 11 para el cambio al dominio.
+Con esa ventana abierta, la plataforma está en `http://localhost:8080` en el navegador de ese computador. La plataforma solo se ve bien por la dirección exacta de `APP_URL` (manual de instalación, capítulo 7); el cambio al dominio está en el capítulo 11.
 
 ## 4.3 Base de datos
 
@@ -678,7 +661,7 @@ Hoy los ADMIN son Kevin David Zorro Hernández y el Ing. Arturo Zambrano Contrer
 ## 13.3 Cada mes
 
 - Aplicar las actualizaciones de seguridad del sistema operativo (con `sudo`: `apt update && apt upgrade`), incluidas las de PHP 8.3. Después, `systemctl restart php8.3-fpm` y revisión del capítulo 5.
-- Revisar si hay versiones nuevas del código en GitHub y, si las hay, actualizar con `./nativo.sh actualizar` (hace una copia antes de migrar). El procedimiento completo y cómo volver atrás están en el manual técnico de instalación.
+- Revisar si hay versiones nuevas del código en el repositorio y, si las hay, actualizar con `./nativo.sh actualizar` (hace una copia antes de migrar). El procedimiento completo y cómo volver atrás están en el manual técnico de instalación.
 
 ## 13.4 Al empezar a usar datos reales
 
@@ -763,18 +746,11 @@ Borra solo lo de la demostración. Si una cuenta de prueba llegó a actuar sobre
 |---|---|---|
 | 1 | Administrador de la plataforma (rol ADMIN) en el laboratorio | Dudas de uso, cuentas, roles, contraseñas desde la pantalla. |
 | 2 | Área de sistemas de la UFPS (administrador del servidor) | Todo lo de este manual: servidor, servicios, correo, copias, dominio y `https`. |
-| 3 | Quien mantenga el código | Errores del software o cambios en la plataforma. Documentación técnica en `README.md`, `CLAUDE.md` y `docs/` del repositorio. |
+| 3 | Quien mantenga el código | Errores del software o cambios en la plataforma, con el *Manual del desarrollador*. |
 
 Al reportar un incidente use la plantilla del Anexo C. **Nunca envíe contraseñas** por correo ni chat.
 
-## Pendientes conocidos al cierre de la práctica
-
-| Pendiente | Depende de | Efecto mientras tanto |
-|---|---|---|
-| Dominio con `https` | Área de sistemas de la UFPS | Se entra por túnel; no hay entrada con Google. |
-| Acceso a los datos institucionales (estudiantes y docentes) | Área de sistemas de la UFPS | La sincronización está apagada; las cuentas se crean a mano. |
-| Copia de seguridad programada en el servidor de la base | Ing. Arturo Zambrano Contreras (aceptó programarla) | Solo la copia de la aplicación, si está activada (capítulo 10). |
-| Cuenta de correo institucional *no-reply* | Área de sistemas de la UFPS | El correo sale por una cuenta personal (capítulo 9). |
+Los pendientes al cierre de la práctica (dominio, datos institucionales, copia del servidor de base de datos, correo institucional) y su responsable están en el *Documento de estado, pendientes y traspaso*.
 
 # Anexo A. Referencia rápida de comandos
 
@@ -783,7 +759,7 @@ Desde `/var/www/laboratorio`, como `deploy_dev`:
 | Para… | Comando |
 |---|---|
 | Revisar todo | `./nativo.sh verificar` |
-| Actualizar a la última versión de GitHub | `./nativo.sh actualizar` |
+| Actualizar a la última versión del repositorio | `./nativo.sh actualizar` |
 | Recargar después de cambiar el `.env` | `php artisan optimize && php artisan queue:restart` |
 | Poner o quitar mantenimiento | `php artisan down --retry=60` / `php artisan up` |
 | Reinstalar el `cron` | `./nativo.sh cron` |

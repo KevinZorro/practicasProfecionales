@@ -2,8 +2,8 @@
 title: "Manual de usuario: Coordinación"
 subtitle: "Plataforma del Laboratorio de Simulación Clínica"
 organizacion: "Facultad de Ciencias de la Salud · Universidad Francisco de Paula Santander"
-version: "1.0"
-fecha: "30 de noviembre de 2026"
+version: "1.1"
+fecha: "1 de diciembre de 2026"
 lang: es-CO
 ---
 
@@ -16,7 +16,7 @@ lang: es-CO
 | Título | Manual de usuario: Coordinación |
 | Sistema | Plataforma web del Laboratorio de Simulación Clínica |
 | Organización | Laboratorio de Simulación Clínica, Facultad de Ciencias de la Salud, UFPS (Cúcuta) |
-| Versión del documento | 1.0 |
+| Versión del documento | 1.1 |
 | Versión del software descrita | Rama principal del repositorio a 30 de noviembre de 2026 |
 | Rol en la plataforma | Coordinador |
 | Público | Coordinación del laboratorio y personas a quienes se les delega el rol de coordinador |
@@ -29,6 +29,7 @@ lang: es-CO
 | Versión | Fecha | Autor | Cambios |
 |---|---|---|---|
 | 1.0 | 30/11/2026 | Kevin David Zorro Hernández | Primera versión, escrita a partir del código de la plataforma y con capturas tomadas de la aplicación con datos de prueba. |
+| 1.1 | 01/12/2026 | Kevin David Zorro Hernández | Las funciones heredadas del administrativo ya no se repiten: remiten a su manual. |
 
 ## Cómo mantener este manual al día
 
@@ -40,7 +41,7 @@ Las capturas se tomaron con datos de prueba: los nombres de personas, materias y
 
 ## 1.1 Propósito
 
-Este manual explica cómo usar la plataforma del Laboratorio de Simulación Clínica con el rol de **Coordinador**: aprobar o rechazar las solicitudes ya revisadas, bloquear el acceso al laboratorio, consultar las evaluaciones y la bitácora, y sacar reportes. Coordinación **hereda todo lo que hace el administrativo**, así que el manual también explica esas funciones.
+Este manual explica cómo usar la plataforma del Laboratorio de Simulación Clínica con el rol de **Coordinador**: aprobar o rechazar las solicitudes ya revisadas, bloquear el acceso al laboratorio, consultar las evaluaciones y la bitácora, y sacar reportes. Coordinación **hereda todo lo que hace el administrativo**; esas funciones están en el *Manual de usuario: Administrativo* y el capítulo 12 dice dónde.
 
 ## 1.2 Alcance
 
@@ -61,8 +62,8 @@ La coordinación del laboratorio y quien reciba el rol de coordinador de forma t
 | 9. Evaluaciones | Consultar todas las evaluaciones. |
 | 10. Reportes | Uso, resultados, evaluaciones no registradas e insumos. |
 | 11. Bitácora | Registro de auditoría. |
-| 12 a 20 | Funciones heredadas del administrativo: revisar, preparar, novedades, sesiones apartadas, inventario, insumos, formatos y periodo. |
-| 21 a 25 | Correos, problemas, preguntas frecuentes, glosario y soporte. |
+| 12. Lo que comparte con el administrativo | Dónde está cada función heredada y lo que solo coordinación puede hacer en ellas. |
+| 13 a 17 | Correos, problemas, preguntas frecuentes, glosario y soporte. |
 
 # 2. Convenciones del manual
 
@@ -284,243 +285,32 @@ Registro de las acciones importantes: aprobaciones y rechazos, reprogramaciones,
 
 Filtre por **Acción**, **Quién**, **Desde** y **Hasta**; **Limpiar filtros** los quita. Cada entrada muestra la acción, la fecha y hora, quién la hizo, la descripción y el motivo si lo hubo. La bitácora no se edita ni se borra desde la pantalla.
 
-# Funciones heredadas del administrativo
+# 12. Lo que comparte con el administrativo
 
-Los capítulos 12 a 20 describen el trabajo operativo que coordinación comparte con el personal administrativo. Coordinación puede hacerlo todo, aunque en el día a día lo hace el administrativo.
+Coordinación hereda todos los permisos del administrativo: puede revisar solicitudes, preparar escenarios, gestionar el inventario, verificar formatos y el resto del trabajo operativo, aunque en el día a día lo hace el personal administrativo. Esas pantallas funcionan igual para los dos roles y están explicadas paso a paso en el *Manual de usuario: Administrativo*:
+
+| Función | Manual del administrativo |
+|---|---|
+| Revisar solicitudes pendientes, rechazarlas y cerrar las vencidas | Capítulo 7 |
+| Preparación de escenarios: asignar de una a tres salas, alistar el material, usarlo desde el celular | Capítulo 8 |
+| Lista de una sesión: quién puede ingresar y por qué no | Capítulo 9 |
+| Sustituir al docente o reprogramar una sesión aprobada | Capítulo 10 |
+| Registrar sesiones apartadas antes del semestre y el formato intramural | Capítulo 11 |
+| Inventario: ítems, unidades por estado y disponibilidad | Capítulo 12 |
+| Insumos por pedir (lista de reposición) | Capítulo 13 |
+| Verificar o devolver formatos de confidencialidad y registrar la entrega en papel | Capítulo 14 |
+| Abrir, cerrar y reabrir el periodo académico | Capítulo 15 |
+
+En esas pantallas, coordinación puede además lo siguiente, que el administrativo no puede:
+
+- **Rechazar una solicitud ya revisada.** El administrativo rechaza en la primera fase; coordinación rechaza en las dos (capítulo 7 de este manual).
+- **Dar de baja unidades defectuosas** en el inventario (botón **Dar de baja defectuoso**). La baja es definitiva: las unidades salen del total y no vuelven; el ítem no se borra porque el historial lo referencia.
+- **Cerrar la lista de insumos por pedir.** Al cerrarla, las cifras quedan congeladas y no se puede volver a abrir. Solo las listas cerradas se descargan en Excel o PDF.
+- **Decidir qué pasa con una sesión cuyo docente no puede ingresar** (formato vencido o bloqueo): la sesión no se cancela sola; coordinación decide si se reprograma o se sustituye al docente.
 
 ![Inventario visto por coordinación, con el botón para dar de baja unidades defectuosas.](img/coordinador-07-inventario-baja.png)
 
-# 12. Revisar solicitudes
-
-## 12.1 La bandeja
-
-![Bandeja de solicitudes.](img/administrativo-02-bandeja.png)
-
-**Solicitudes** muestra todas las solicitudes, ordenadas por la fecha de la práctica. Las pastillas filtran por **Todas**, **Pendiente**, **Revisada**, **Aprobada**, **Rechazada** y **Vencidas**.
-
-Avisos que pueden aparecer arriba:
-
-- «Hay N solicitudes vencidas…» con el enlace **Verlas**: su fecha pasó sin resolverse.
-- «Hay N prácticas aprobadas sin unidades suficientes…»: algún equipo dejó de estar operativo después de aprobarlas. Están marcadas en la lista; qué hacer con ellas lo decide el laboratorio.
-
-## 12.2 Revisar una solicitud pendiente
-
-![Expediente de una solicitud pendiente, con los botones para revisarla o rechazarla.](img/administrativo-03-revisar.png)
-
-1. Pulse la solicitud para abrir su expediente.
-2. Revise el escenario, la fecha y hora, los **Equipos solicitados** (marcados si faltan unidades en esa franja), los **Estudiantes de la sesión** y las **Observaciones del docente**.
-3. Si todo cuadra, pulse **Marcar como revisada**.
-
-**Resultado:** la solicitud queda **Revisada** y pasa a coordinación para que la apruebe.
-
-*Nota:* si el expediente avisa que «Se pidieron más unidades de las que quedan libres en esa franja», puede revisarla igual; coordinación decide si aprueba diciéndole al docente qué falta.
-
-## 12.3 Rechazar una solicitud
-
-1. En el expediente, pulse **Rechazar**.
-2. Escriba el **Motivo del rechazo** (opcional, pero el docente lo verá en su historial y le llegará por correo).
-3. Pulse **Confirmar rechazo**.
-
-Usted rechaza en las dos fases: la **Pendiente**, como quien revisa, y la **Revisada**, como coordinación.
-
-## 12.4 Solicitudes vencidas
-
-Una solicitud **Pendiente** o **Revisada** cuya fecha ya pasó está **vencida**: no se puede revisar ni aprobar. Si no se dictó, recházela para cerrarla. Use el filtro **Vencidas** de la bandeja para encontrarlas.
-
-# 13. Preparación de escenarios
-
-Cuando coordinación aprueba una solicitud, se crea su preparación. El tablero **Preparaciones** muestra lo aprobado para un día, por hora, y es donde se asigna la sala, se alista el material y se marca el montaje. Está pensado para usarse desde el celular mientras se prepara.
-
-## 13.1 El tablero del día
-
-1. Abra **Preparaciones**. Por defecto muestra hoy; cambie la **Fecha** o pulse **Hoy** para volver.
-2. Cada tarjeta muestra la franja, el escenario, el docente que dicta, la materia, el tipo de sesión, el estado del montaje (**Pendiente**, **En preparación**, **Preparado**), los estudiantes, la sala y el avance del **Material alistado**.
-3. Avisos de la tarjeta:
-   - «El docente no puede ingresar» o «N estudiantes no pueden ingresar», con **Ver quiénes** (capítulo de la lista de la sesión).
-   - «N elementos requieren al ingeniero (alta fidelidad)»: hay que llamarlo antes de montar.
-
-## 13.2 Asignar la sala y preparar
-
-![Tablero de preparación con el panel de montaje abierto.](img/administrativo-04-preparacion.png)
-
-1. Pulse **Preparar escenario** en la tarjeta. Se abre el panel de montaje.
-2. En **Sala**, marque una sala libre en esa franja. Si el grupo no cabe en una, marque **hasta tres** salas vecinas: se unen abriendo la cortina y la capacidad se suma. Las salas recomendadas para ese escenario lo dicen.
-3. Pulse **Asignar** (o **Cambiar** si ya tenía sala).
-   **Resultado:** al docente le llega el correo con la sala.
-4. Pulse **Empezar el montaje**. El estado pasa a **En preparación**.
-5. En **Material**, marque cada elemento a medida que lo alista. Lo que requiere al ingeniero va aparte y primero.
-6. Si hay algo que el docente deba saber al llegar, escríbalo en **Observaciones del alistamiento** y pulse **Guardar observaciones**.
-7. Cuando todo esté listo, pulse **Marcar como preparado**.
-
-**Resultado:** el montaje queda **Preparado**, con la fecha y hora. Si hay que corregir algo, **Volver a en preparación**.
-
-*Importante:* no se puede marcar como preparado un escenario sin sala asignada.
-
-*Nota:* una preparación sin terminar la puede continuar cualquier otro administrativo: no queda "tomada" por quien la empezó.
-
-## 13.3 Desde el celular
-
-![Preparación de escenarios desde un celular.](img/09-celular-preparacion.png)
-
-En el celular cada elemento del material ocupa todo el ancho, para marcarlo con el pulgar.
-
-# 14. Lista de una sesión: quién puede ingresar
-
-Desde el expediente de una solicitud (**Quién puede ingresar y quién no**) o desde el tablero (**Ver quiénes**) se abre la lista de la sesión. Muestra al docente y a cada estudiante con **Puede ingresar** o **No puede ingresar**, y el motivo: «No tiene el formato de confidencialidad al día» o «Bloqueado por coordinación».
-
-- **Verificar formatos de esta sesión** lleva a la lista de firmantes filtrada por esa sesión, para revisar o recibir formatos antes de la clase.
-- **Cambiar el docente** lleva a las novedades de la sesión (capítulo siguiente).
-- **Agregar un estudiante** y **Retirar** (con motivo) funcionan igual que para el docente: el retirado sigue en la lista, tachado, con el motivo.
-
-*Nota:* si el docente no puede ingresar, la sesión no se cancela sola: coordinación decide si se reprograma o se sustituye al docente.
-
-# 15. Cambiar el docente, la fecha o el escenario
-
-![Novedades de una sesión aprobada: cambio de docente y reprogramación.](img/administrativo-07-novedades.png)
-
-En una sesión **aprobada** que todavía no ha pasado se abre con **Cambiar docente o fecha** (en el tablero de preparación, en las sesiones apartadas o en la lista de la sesión).
-
-## 15.1 Cambiar el docente (sustitución)
-
-1. En **Docente que la dictará**, elija al reemplazo. Para devolvérsela al docente original, elíjalo de nuevo.
-2. Escriba el **Motivo del cambio**.
-3. Pulse **Cambiar el docente**.
-
-**Resultado:** al reemplazo le llega el correo **Le asignaron una sesión por sustitución**. Desde ese momento es quien gestiona la lista, evalúa y suma las horas en los reportes. Si la plataforma muestra «Ten en cuenta…», son avisos (por ejemplo, un cruce de horario); puede registrar el cambio igual.
-
-## 15.2 Reprogramar
-
-1. Cambie la **Fecha**, el **Inicio** y el **Fin**, o el **Escenario clínico**.
-2. Escriba el **Motivo** y la **Constancia de comunicación con el docente** (cómo, cuándo y con quién se habló).
-3. Pulse **Guardar el cambio**.
-
-**Resultado:** la sesión sigue aprobada y al docente le llega **Su sesión fue reprogramada**. Si cambia la fecha o la hora, la sala se vuelve a asignar al preparar. Si cambia el escenario, hay que volver a registrar el formato intramural.
-
-La tarjeta **Cambios hechos a esta sesión** guarda cada reprogramación y sustitución, con quién la hizo y el motivo. No se borra.
-
-# 16. Sesiones apartadas y formato intramural
-
-Antes de empezar el semestre, coordinación entrega en papel las sesiones que ya apartó para cada docente. Se registran aquí y **nacen aprobadas**, sin pasar por la revisión.
-
-## 16.1 Registrar una sesión apartada
-
-![Sesiones apartadas.](img/administrativo-05-sesiones-apartadas.png)
-
-1. Abra **Sesiones apartadas**.
-2. En **Registrar una sesión apartada**, elija el **Docente**, la **Materia**, el **Escenario clínico** y el **Tipo de sesión**; escriba cuántos **Estudiantes**, el **Grupo** (si viene), la **Fecha**, el **Inicio** y el **Fin**.
-3. Si aparece «Cruces en esa franja», revíselos: puede registrarla igual.
-4. Pulse **Registrar sesión**.
-
-**Resultado:** la sesión queda **Aprobada** y aparece en la lista de abajo con **Sin formato intramural**. La sala se asigna al preparar.
-
-La casilla **Solo las que no tienen formato intramural** filtra lo que falta.
-
-## 16.2 Registrar el formato intramural
-
-El formato intramural es el documento de la sesión con los insumos, equipos y simuladores que usa.
-
-![Registro del formato intramural de una sesión apartada.](img/administrativo-06-formato-intramural.png)
-
-1. En la sesión, pulse **Registrar insumos** (o **Ver insumos** si ya lo tiene).
-2. Ajuste lo precargado al formato en papel: cantidades, **Quitar**, o **Agregar otro** y **Agregar**.
-3. Pulse **Guardar formato intramural**.
-
-**Resultado:** la sesión queda **Con formato intramural**. Si algo no alcanza en esa franja, la pantalla lo dice, pero queda guardado.
-
-*Nota:* cada día a las 6:00 a. m. la plataforma envía el correo **Una sesión próxima no tiene formato intramural** al docente y a los administrativos por las sesiones próximas que aún no lo tienen. La antelación la fija el administrador de la plataforma.
-
-# 17. Inventario
-
-## 17.1 La lista del inventario
-
-![Inventario con las unidades por estado funcional.](img/administrativo-08-inventario.png)
-
-**Inventario** lista simuladores, accesorios, equipos e insumos. Filtre con **Buscar por nombre**, **Tipo**, **Estado** (por ejemplo, **Con unidades no operativas**) y **Fidelidad**; **Limpiar filtros** los quita.
-
-Cada ítem muestra su total de **Unidades** y el **Desglose** por estado funcional: operativas, en revisión y defectuosas. De ocho sondas, dos pueden estar en revisión y seis seguir operativas: el estado es de las unidades, no del ítem.
-
-## 17.2 Registrar o editar un ítem
-
-1. Pulse **Registrar ítem** (o **Editar** en un ítem).
-2. Escriba el **Nombre**, elija el **Tipo** (si es un accesorio o repuesto, elija **De qué simulador**), las **Unidades** (solo al registrar; todas entran operativas), la **Descripción** y marque **Activo en el inventario**.
-3. Pulse **Guardar**.
-
-*Nota:* el **Nivel de fidelidad** de un simulador solo lo registra el administrador de la plataforma; usted lo ve pero no lo cambia. Un ítem inactivo deja de ofrecerse.
-
-## 17.3 Mover unidades entre estados
-
-![Formulario para mover unidades de un ítem entre estados.](img/administrativo-09-mover-unidades.png)
-
-1. En el ítem, pulse el botón del movimiento. Los posibles son **operativo → en revisión**, **en revisión → operativo**, **en revisión → defectuoso** y **defectuoso → operativo** (solo aparecen los que tienen unidades en el estado de origen).
-2. Escriba **Cuántas unidades** y el **Motivo** (qué les pasa).
-3. Pulse **Mover las unidades**.
-
-**Resultado:** los contadores cambian y el movimiento queda en **Historial de unidades**, con la cantidad, el motivo, quién y cuándo. El historial no se edita.
-
-Como coordinación, usted también puede **dar de baja** unidades defectuosas (botón **Dar de baja defectuoso**). La baja es definitiva: las unidades salen del total y no vuelven; el ítem no se borra porque el histórico lo referencia.
-
-Si una práctica aprobada se queda sin unidades suficientes por un cambio de estado, la bandeja de solicitudes lo avisa.
-
-## 17.4 Consultar disponibilidad
-
-![Consulta de disponibilidad de un ítem en una franja.](img/administrativo-10-disponibilidad.png)
-
-1. En **Inventario**, pulse **Disponibilidad**.
-2. Elija el **Ítem**, la **Fecha** y la franja (**Desde**, **Hasta**) y pulse **Consultar**.
-
-**Resultado:** cuántas unidades quedan libres en esa franja, descontando lo comprometido en solicitudes aprobadas que se cruzan. Los docentes no ven esta información.
-
-# 18. Insumos por pedir (lista de reposición)
-
-![Lista de insumos por pedir.](img/administrativo-11-reposicion.png)
-
-Es el soporte de la carta de solicitud de compra que el laboratorio presenta una vez al semestre. Junta lo que salió del inventario en el periodo y lo que se pidió y no había.
-
-1. Abra **Insumos por pedir**. La primera lista elige **Desde**; las siguientes arrancan solas donde terminó la anterior. Elija **Hasta**.
-2. En **Insumos por pedir o reponer** se ve la previsualización. Mientras no se cierre, las cifras cambian con el inventario.
-3. Para anotar algo que hizo falta, pulse **Anotar una necesidad**, elija el **Ítem del inventario** (o «No está en el inventario» y escriba **Qué es**), **Cuántas** y **Por qué hizo falta**, y pulse **Anotar**.
-4. Cuando una necesidad llegue, pulse **Marcar como atendida** y escriba por qué deja de pedirse. *Nota:* atenderla no toca el inventario.
-
-Como coordinación, usted puede **cerrar la lista**. Al cerrarla, las cifras quedan congeladas y no se puede volver a abrir. Solo las listas cerradas se descargan (**Descargar Excel**, **Descargar PDF**); las anteriores están en **Listas cerradas**.
-
-# 19. Formatos de confidencialidad
-
-Estudiantes y docentes suben su formato firmado cada periodo. El personal administrativo lo verifica a diario; coordinación y el administrador de la plataforma conservan el permiso. Quien verifica no firma el formato.
-
-## 19.1 Verificar o devolver
-
-![Bandeja de formatos de confidencialidad por verificar.](img/administrativo-12-formatos.png)
-
-1. Abra **Formatos de confidencialidad**. Filtre por estado (**Pendiente**, **Cargado**, **Verificado**) y por **Periodo**.
-2. En una entrega **Cargada**, pulse **Ver documento** y léalo. No se aprueba lo que no se lee.
-3. Si está bien, pulse **Verificar**.
-4. Si no, pulse **Devolver**, escriba el **Motivo de la devolución** (opcional) y pulse **Devolver el formato**. Quien lo entregó ve el motivo y puede subirlo de nuevo; el archivo devuelto se borra.
-
-*Importante:* cada descarga de un formato firmado queda en la bitácora con quién y cuándo. Un formato verificado ya no se reemplaza.
-
-## 19.2 Quién lo tiene al día y entrega en papel
-
-![Lista de firmantes y su situación en el periodo.](img/administrativo-13-quien-lo-tiene-al-dia.png)
-
-1. Pulse **Ver quién lo tiene al día**.
-2. Filtre con **Buscar** (nombre, correo o código), **Periodo**, **Situación** (**Les falta**, **Al día**), **Materia** y **Programa**.
-3. Si alguien entrega el formato firmado en papel, búsquelo y pulse **Recibí el formato en físico**.
-
-**Resultado:** queda **Entregado en físico**, con quién lo recibió y cuándo, y **puede ingresar** a las prácticas. Falta que suba el escaneo para cerrar el trámite. La entrega en papel no se borra nunca.
-
-# 20. Periodo académico
-
-![Periodo académico.](img/administrativo-14-periodo-academico.png)
-
-El periodo académico decide qué formatos de confidencialidad están vigentes. Lo abre y lo cierra el laboratorio; la plataforma nunca lo deduce del calendario.
-
-**Abrir un periodo:** escriba el **Nombre del periodo** (por ejemplo, `2027-1`) y pulse **Abrir el periodo**. *Importante:* al abrirlo, todos deben entregar de nuevo el formato.
-
-**Cerrar el periodo:** pulse **Cerrar el periodo** y confirme, cuando termine el semestre. Lo entregado sigue valiendo hasta que se abra el siguiente, pero no se reciben formatos nuevos.
-
-Solo se puede **reabrir** el último periodo cerrado, y no se abre uno nuevo mientras otro siga abierto. El **Historial** lista los periodos con quién los abrió y los cerró.
-
-# 21. Correos de la plataforma
+# 13. Correos de la plataforma
 
 | Asunto | A quién | Cuándo |
 |---|---|---|
@@ -534,9 +324,9 @@ Solo se puede **reabrir** el último periodo cerrado, y no se abre uno nuevo mie
 
 Los correos se envían en segundo plano y suelen llegar en uno o dos minutos. Si un docente dice que no le llegó, pídale revisar spam; si el problema sigue, avise al administrador de la plataforma.
 
-# 22. Mensajes y solución de problemas
+# 14. Mensajes y solución de problemas
 
-## 22.1 Al entrar
+## 14.1 Al entrar
 
 | Mensaje o síntoma | Causa | Qué hacer |
 |---|---|---|
@@ -550,7 +340,7 @@ Los correos se envían en segundo plano y suelen llegar en uno o dos minutos. Si
 | Error 419 (página expirada). | La pantalla estuvo abierta mucho tiempo, o hay dos cuentas en el mismo navegador. | Recargue y vuelva a entrar. Use una cuenta por navegador. |
 | Error 403 (acceso negado). | El rol activo no tiene permiso para esa pantalla o acción. | Si tiene varios roles, cambie al rol correcto (sección 5.5). El intento queda registrado. |
 
-## 22.2 Al aprobar, bloquear o sacar reportes
+## 14.2 Al aprobar, bloquear o sacar reportes
 
 | Mensaje | Qué hacer |
 |---|---|
@@ -559,7 +349,7 @@ Los correos se envían en segundo plano y suelen llegar en uno o dos minutos. Si
 | «Corrige los filtros para ver el reporte» | Revise que **Desde** no sea posterior a **Hasta**. |
 | No encuentra a alguien para bloquear. | Solo aparecen estudiantes y docentes sin un bloqueo vigente. |
 
-## 22.3 En la operación
+## 14.3 En la operación
 
 | Mensaje | Qué hacer |
 |---|---|
@@ -578,7 +368,7 @@ Los correos se envían en segundo plano y suelen llegar en uno o dos minutos. Si
 | «La entrega en físico de este formato ya estaba registrada.» | Ya estaba recibida; no hay que hacer nada. |
 | «El periodo … sigue abierto: ciérrelo antes de abrir otro.» | Cierre el periodo actual primero. |
 
-# 23. Preguntas frecuentes
+# 15. Preguntas frecuentes
 
 **Me voy de vacaciones. ¿Quién aprueba?**
 El administrador de la plataforma puede aprobar las solicitudes revisadas, o delegar el rol de coordinador a otra persona con fecha de fin y motivo.
@@ -595,7 +385,7 @@ No. Asignar y quitar roles es solo del administrador de la plataforma.
 **¿Cerrar la lista de insumos se puede deshacer?**
 No. Al cerrarla, sus cifras quedan congeladas porque son el soporte de la carta de compra.
 
-# 24. Glosario
+# 16. Glosario
 
 | Término | Definición |
 |---|---|
@@ -618,7 +408,7 @@ No. Al cerrarla, sus cifras quedan congeladas porque son el soporte de la carta 
 | Solicitud | Pedido de un docente para usar un escenario, de tipo práctica o evaluación. Estados: Pendiente, Revisada, Aprobada, Rechazada. |
 | Vencida | Solicitud pendiente o revisada cuya fecha pasó sin resolverse. |
 
-# 25. Soporte y contacto
+# 17. Soporte y contacto
 
 | Necesidad | A quién acudir |
 |---|---|

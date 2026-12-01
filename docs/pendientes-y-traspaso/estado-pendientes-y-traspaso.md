@@ -2,8 +2,8 @@
 title: "Estado, pendientes y traspaso del sistema"
 subtitle: "Plataforma del Laboratorio de Simulación Clínica"
 organizacion: "Facultad de Ciencias de la Salud · Universidad Francisco de Paula Santander"
-version: "1.0"
-fecha: "30 de noviembre de 2026"
+version: "1.1"
+fecha: "1 de diciembre de 2026"
 lang: es-CO
 ---
 
@@ -16,7 +16,7 @@ lang: es-CO
 | Título | Estado, pendientes y traspaso del sistema |
 | Sistema | Plataforma web del Laboratorio de Simulación Clínica |
 | Organización | Laboratorio de Simulación Clínica, Facultad de Ciencias de la Salud, UFPS (Cúcuta) |
-| Versión del documento | 1.0 |
+| Versión del documento | 1.1 |
 | Estado del sistema descrito | Rama principal del repositorio y servidor sandbox a 30 de noviembre de 2026 |
 | Público | Ing. Arturo Zambrano Contreras (jefe inmediato y administrador del servidor), coordinación del laboratorio y División de Sistemas de la UFPS |
 | Autor | Kevin David Zorro Hernández, practicante de Ingeniería de Sistemas |
@@ -28,6 +28,7 @@ lang: es-CO
 | Versión | Fecha | Autor | Cambios |
 |---|---|---|---|
 | 1.0 | 30/11/2026 | Kevin David Zorro Hernández | Primera versión, al cierre de la práctica. |
+| 1.1 | 01/12/2026 | Kevin David Zorro Hernández | El código se entrega en un zip con su historial; se suma el manual del desarrollador. La firma pasa al acta de entrega formal y los comandos al manual de operación. |
 
 ## Cómo mantener este documento al día
 
@@ -106,14 +107,14 @@ Lo que queda se divide así:
 | Servidor de aplicación `labSCPreApp` (Debian 13), usuario `deploy_dev` | Instalado |
 | Aplicación en `/var/www/laboratorio`, Nginx con raíz en `public/`, PHP 8.3-FPM | Funcionando desde el 24/11/2026 |
 | Base de datos PostgreSQL en `172.18.222.232` (base `laboratorio`, usuario `testlab`) | Migrada |
-| Cron del usuario `deploy_dev`: cola de correos, tareas programadas y copia diaria | Instalado |
+| Cron del usuario `deploy_dev`: cola de correos y tareas programadas | Instalado. La copia diaria solo corre si `DIRECTORIO_COPIAS` está definido en el `.env` (P-03). |
 | Correo saliente | Funcionando y probado el 24/11/2026; sale de una cuenta provisional (P-04) |
 | Cuentas de administrador | Kevin Zorro y Arturo Zambrano (la de Arturo sin contraseña aún, P-05) |
 | Acceso | Por túnel SSH (`localhost:8080`) mientras no haya dominio (P-01) |
 
 ## 3.3 La documentación
 
-Toda la documentación técnica vive en el repositorio y viaja con el código: `README.md`, `CLAUDE.md` (reglas del proyecto), 11 decisiones de arquitectura (`docs/decisions/`), requerimientos y matriz de trazabilidad, escenarios de calidad, guías de instalación (Docker y nativa), informe de seguridad, auditoría de arquitectura e informe de rendimiento. A eso se suman los cinco manuales del capítulo 9.
+Los manuales y la documentación técnica están en el capítulo 9. Viajan con el código, en `docs/` del repositorio.
 
 ## 3.4 Herramientas para probar en el servidor
 
@@ -143,7 +144,7 @@ Cada ficha dice qué falta, por qué no se pudo cerrar durante la práctica, qui
 1. Sistemas crea el dominio y el certificado.
 2. En el `.env` del servidor: `APP_URL=https://<dominio>`, `SESSION_SECURE_COOKIE=true` y `PROXIES_DE_CONFIANZA=<IP del proxy>` si el `https` lo pone un proxy.
 3. Para la entrada con Google: crear las credenciales OAuth en Google Cloud con la dirección de retorno `https://<dominio>/acceso/google/volver`, y llenar `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` y `GOOGLE_DOMINIO_INSTITUCIONAL=ufps.edu.co`.
-4. Ejecutar `./nativo.sh actualizar` para recargar la configuración y `./nativo.sh verificar`.
+4. Ejecutar `./nativo.sh actualizar --sin-git` para recargar la configuración y `./nativo.sh verificar`.
 5. Abrir `https://<dominio>`: la portada debe verse con estilos y `/acceso` debe mostrar el botón de Google.
 
 ## P-02. Datos institucionales para la sincronización de usuarios (RF20)
@@ -161,7 +162,7 @@ Cada ficha dice qué falta, por qué no se pudo cerrar durante la práctica, qui
 **Pasos para cerrarlo** (detalle en el manual de base de datos):
 
 1. Sistemas entrega los cuatro datos de la fila «Qué falta».
-2. Un desarrollador escribe una clase que implemente `FuenteInstitucional` (traduce las columnas de la universidad a `PersonaInstitucional`) y la elige con `SINCRONIZACION_FUENTE`. El resto del código no cambia.
+2. Un desarrollador escribe una clase que implemente `FuenteInstitucional` (traduce las columnas de la universidad a `PersonaInstitucional`) y la elige con `SINCRONIZACION_FUENTE`. El resto del código no cambia. La clase de ejemplo está en el manual de base de datos, sección 11.3.
 3. Probar a mano con `php artisan usuarios:sincronizar` y revisar el resultado.
 4. Activar la pasada programada con `SINCRONIZACION_PROGRAMADA=true`.
 
@@ -198,7 +199,7 @@ Cada ficha dice qué falta, por qué no se pudo cerrar durante la práctica, qui
 
 1. Obtener la cuenta y su contraseña de aplicación.
 2. En el `.env`: `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` y, si aplica, `MAIL_HOST=smtp-relay.gmail.com`.
-3. `./nativo.sh actualizar` y luego `php artisan correos:muestra <un buzón de prueba>` para confirmar.
+3. `./nativo.sh actualizar --sin-git` y luego `php artisan correos:muestra <un buzón de prueba>` para confirmar.
 4. Avisar al practicante para que revoque la contraseña de aplicación de su cuenta personal.
 
 ## P-05. Contraseña del administrador Arturo Zambrano
@@ -217,7 +218,7 @@ Cada ficha dice qué falta, por qué no se pudo cerrar durante la práctica, qui
 |---|---|
 | Estado | Listo, a la espera |
 | Responsable | Administrador del servidor (requiere `sudo`) |
-| Qué falta | `usermod -aG www-data deploy_dev`, y después `./nativo.sh actualizar`. |
+| Qué falta | `usermod -aG www-data deploy_dev`, y después `./nativo.sh actualizar --sin-git` en una sesión SSH nueva. |
 | Por qué no se cerró | `deploy_dev` no tiene `sudo`. |
 | Impacto mientras tanto | Las carpetas `storage` y `bootstrap/cache` quedan escribibles por todos los usuarios del servidor, y la configuración en caché (con contraseñas) es legible por cualquier usuario. Aceptable en un sandbox, no en producción. |
 
@@ -247,7 +248,7 @@ Son tareas cortas del administrador. Ninguna requiere programar.
 | ID | Tarea | Cómo | Cuándo |
 |---|---|---|---|
 | P-09 | Borrar los datos de demostración | `php artisan demo:preparar --limpiar --en-produccion`. Borra solo lo marcado `DEMO-` o `[Demo]`, incluido su rastro en la bitácora. Las alertas diarias de las 6 a. m. («Una sesión próxima no tiene formato intramural») vienen de esos datos y dejan de llegar. | **Antes** de cargar datos reales. Una cuenta demo que actuó sobre datos reales queda deshabilitada en vez de borrarse. |
-| P-10 | Confirmar que el servidor tiene la última versión | `cd /var/www/laboratorio && ./nativo.sh actualizar && ./nativo.sh verificar` (incluye el código de sala opcional, PR 93). | Una vez, y después de cada cambio en GitHub. |
+| P-10 | Confirmar que el servidor tiene la última versión | `cd /var/www/laboratorio && ./nativo.sh actualizar && ./nativo.sh verificar`. Incluye los arreglos de seguridad de Filament y Symfony del 30/11/2026 (PR 108). | Una vez, y después de cada cambio en el repositorio. |
 | P-11 | Abrir el periodo académico | En el panel, **Periodo académico › Abrir** (manual del administrador). Sin periodo abierto no se reciben formatos de confidencialidad. | Al empezar el semestre. |
 | P-12 | Cargar el contenido real de la portada | Fotos, videos y textos desde `/admin` (manual del administrador, capítulo 7). Hoy la portada muestra su estado sin foto. | Cuando el laboratorio tenga el material. |
 | P-13 | Crear las cuentas reales | Mientras no exista P-02, desde **Usuarios y roles**. | Antes de abrir el uso a docentes y estudiantes. |
@@ -263,7 +264,7 @@ No entraron en el alcance de la práctica. Están descritas en `docs/trazabilida
 | RF30 (parcial) | En la revisión, avisar de cruces de horario y del estado del espacio físico (hoy avisa de faltantes de inventario). |
 | Cambio de contraseña desde el panel | Hoy se cambia con «¿Olvidó su contraseña?». |
 | Pruebas en el servidor real | Repetir las pruebas de rendimiento en el servidor institucional, probar en Firefox y Edge (RNF08) y montar un monitor externo de disponibilidad (RNF02). |
-| Actualizaciones de dependencias | Dependabot abre PR solos. Los de versión menor se pueden fusionar si la CI está en verde. **No fusionar sin migración manual** los saltos mayores: Tailwind 3→4 (#97) y Vite 6→8 (#103). |
+| Actualizaciones de dependencias | Dependabot abre PR solos. Los de versión menor se pueden fusionar si la CI está en verde; los abiertos antes del 30/11/2026 fallan hasta actualizarlos con `main` (comentario `@dependabot rebase`). **No fusionar sin migración manual** los saltos mayores: Tailwind 3→4 (#97) y Vite 6→8 (#103). Criterio completo en el manual del desarrollador, capítulo 8. |
 
 También siguen abiertas las preguntas de producto Q1 (tope de días del PDF de reportes) y Q3 (dirección de la política de datos), y las decisiones por defecto D2–D18 de `docs/trazabilidad.md`, que se aplican mientras el laboratorio no las corrija.
 
@@ -291,7 +292,7 @@ También siguen abiertas las preguntas de producto Q1 (tope de días del PDF de 
 
 | Elemento | Dónde | Observación |
 |---|---|---|
-| Código fuente | Repositorio GitHub `KevinZorro/practicasProfecionales`, rama `main` | Es público y está en la cuenta del practicante. **Recomendación:** que la UFPS lo copie a una cuenta u organización institucional, o que el practicante agregue al ingeniero como colaborador con permisos de administración. |
+| Código fuente | Zip de entrega: código completo y *bundle* de Git con todo el historial. Copia pública en GitHub, `KevinZorro/practicasProfecionales`, de donde hoy actualiza el servidor. | **Recomendación:** crear un repositorio institucional a partir del bundle y apuntar el servidor a él (manual del desarrollador, capítulo 3). |
 | Aplicación desplegada | `labSCPreApp`, `/var/www/laboratorio` | Actualizar siempre con `./nativo.sh actualizar`. |
 | Configuración y secretos | `/var/www/laboratorio/.env` en el servidor | **Nunca** se suben al repositorio. Contiene `APP_KEY`, la contraseña de la base y la del correo. Guardar una copia segura fuera del servidor. |
 | Base de datos | `172.18.222.232`, base `laboratorio`, usuario `testlab` | Contraseña solo en el `.env`. |
@@ -299,7 +300,9 @@ También siguen abiertas las preguntas de producto Q1 (tope de días del PDF de 
 | Registros | `/var/www/laboratorio/storage/logs/` | Uno por día, se guardan 14 días. |
 | Cuentas de administrador | Kevin Zorro y Arturo Zambrano | Ver P-05. Recomendación: retirar el rol ADMIN al practicante cuando el ingeniero ya haya entrado. |
 | Correo saliente | Cuenta personal provisional | Ver P-04. |
-| Documentación | Repositorio (`docs/`) y carpeta de manuales del proyecto | Índice en el capítulo 9. |
+
+La constancia firmada de la entrega, con el inventario para marcar al recibir, está en el *Acta de entrega formal*.
+| Documentación | Repositorio (`docs/`, Markdown, Word y PDF) y zip de entrega | Índice en el capítulo 9. |
 
 ## 8.2 Lista de verificación del traspaso
 
@@ -308,8 +311,8 @@ También siguen abiertas las preguntas de producto Q1 (tope de días del PDF de 
 | El ingeniero entra al servidor con `deploy_dev` y ejecuta `./nativo.sh verificar` sin errores. | ☐ |
 | El ingeniero tiene una copia segura del `.env` fuera del servidor. | ☐ |
 | El ingeniero entra a la plataforma con su propia cuenta de administrador (P-05). | ☐ |
-| El ingeniero tiene acceso de administración al repositorio, o una copia institucional de él. | ☐ |
-| El ingeniero tiene los cinco manuales del capítulo 9. | ☐ |
+| El ingeniero recibió el zip de entrega, verificó el bundle (`git bundle verify`) y decidió dónde vivirá el repositorio. | ☐ |
+| El ingeniero tiene los manuales del capítulo 9. | ☐ |
 | Se acordó la fecha para programar la copia de la base (P-03). | ☐ |
 | Se acordó quién solicita a Sistemas el dominio (P-01), los datos institucionales (P-02) y la cuenta de correo (P-04). | ☐ |
 
@@ -322,11 +325,13 @@ También siguen abiertas las preguntas de producto Q1 (tope de días del PDF de 
 | Manual de operación y soporte | Administrador del servidor | Reiniciar servicios, registros, cron y alertas, correo, copias y restauración, dominio y `https`, y «si pasa X, haga Y». |
 | Manuales de usuario por rol | Coordinación, administrativos, docentes, estudiantes y supervisores | Uso diario de la plataforma por cada rol. |
 | Manual de base de datos | Administrador del servidor y desarrolladores | Tablas principales, conexión, limpieza de datos de demostración e integración con datos institucionales. |
+| Manual del desarrollador | Quien mantenga el código | Tomar posesión del repositorio, entorno local, estructura del código, cómo agregar funciones, pruebas, dependencias y publicación. |
 | Este documento | Jefe inmediato y Sistemas | Estado, pendientes y traspaso. |
+| Acta de entrega formal | Jefe inmediato | Inventario de lo entregado y constancia firmada. |
 
 Además, en el repositorio: `README.md`, `CLAUDE.md`, `docs/despliegue-nativo.md`, `docs/requerimientos.md`, `docs/trazabilidad.md`, `docs/decisions/` (ADR 0001 a 0011), `docs/seguridad/`, `docs/auditoria-arquitectura.md` y `docs/rendimiento/`.
 
-Las versiones en Word y PDF de los manuales se entregan en la carpeta `manuales/` del proyecto; sus fuentes están en `docs/` del repositorio.
+Cada manual está en `docs/` en tres formatos: la fuente en Markdown (la que se edita) y el Word y el PDF generados a partir de ella. Los Word y PDF van también en el zip de entrega, en la carpeta `manuales/`.
 
 # 10. Soporte y contacto
 
@@ -341,34 +346,7 @@ El autor se compromete a atender consultas por teléfono y, en lo posible, en pe
 
 Al reportar un problema, indique qué estaba haciendo, con qué rol, la fecha y hora, el mensaje exacto y, si puede, una captura. **Nunca envíe contraseñas** por correo ni por chat.
 
-# 11. Acta de entrega
-
-Con la firma de este documento se deja constancia de que la plataforma se entrega en el estado descrito, y de que los pendientes de los capítulos 4 a 6 quedan a cargo de los responsables indicados.
-
-| | Entrega | Recibe |
-|---|---|---|
-| Nombre | Kevin David Zorro Hernández | Ing. Arturo Zambrano Contreras |
-| Cargo | Practicante de Ingeniería de Sistemas | Jefe inmediato, Laboratorio de Simulación Clínica |
-| Fecha | | |
-| Firma | | |
-
-# Anexo A. Comandos de referencia en el servidor
-
-Se ejecutan como `deploy_dev` desde `/var/www/laboratorio`.
-
-| Tarea | Comando |
-|---|---|
-| Actualizar a la última versión de GitHub | `./nativo.sh actualizar` |
-| Revisar la instalación | `./nativo.sh verificar` |
-| Reinstalar el cron | `./nativo.sh cron` |
-| Hacer una copia ahora | `./nativo.sh copia` |
-| Nombrar un administrador | `./nativo.sh administrador correo [nombre]` |
-| Fijar o generar una contraseña | `php artisan usuarios:contrasena correo [--generar]` |
-| Enviar los correos de muestra | `php artisan correos:muestra correo` |
-| Borrar los datos de demostración | `php artisan demo:preparar --limpiar --en-produccion` |
-| Ver los registros de hoy | `tail -n 100 storage/logs/laravel-$(date +%F).log` |
-
-# Anexo B. Cronología de las entregas finales
+# Anexo A. Cronología de las entregas finales
 
 | PR | Fecha | Entrega |
 |---|---|---|
@@ -384,3 +362,5 @@ Se ejecutan como `deploy_dev` desde `/var/www/laboratorio`.
 | 94 | 26/11/2026 | Manual de usuario del administrador |
 | 95 | 26/11/2026 | Actualización de `league/csv` por aviso de seguridad |
 | 96 | 26/11/2026 | Capturas de la aplicación |
+| 108 | 30/11/2026 | Actualización de Filament, Symfony y Laravel por avisos de seguridad |
+| 111 | 01/12/2026 | Manuales técnicos y de usuario revisados, manual del desarrollador, Word y PDF en el repositorio |

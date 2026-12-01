@@ -2,8 +2,8 @@
 title: "Manual técnico de la base de datos"
 subtitle: "Plataforma del Laboratorio de Simulación Clínica"
 organizacion: "Facultad de Ciencias de la Salud · Universidad Francisco de Paula Santander"
-version: "1.0"
-fecha: "30 de noviembre de 2026"
+version: "1.1"
+fecha: "1 de diciembre de 2026"
 lang: es-CO
 ---
 
@@ -16,8 +16,8 @@ lang: es-CO
 | Título | Manual técnico de la base de datos |
 | Sistema | Plataforma web del Laboratorio de Simulación Clínica |
 | Organización | Laboratorio de Simulación Clínica, Facultad de Ciencias de la Salud, UFPS (Cúcuta) |
-| Versión del documento | 1.0 |
-| Versión del esquema descrita | 75 migraciones; la última es `2026_11_24_110000_vuelve_opcional_el_codigo_de_sala` |
+| Versión del documento | 1.1 |
+| Versión del esquema descrita | 73 migraciones; la última es `2026_11_24_110000_vuelve_opcional_el_codigo_de_sala` |
 | Público | Ingeniero a cargo del servidor y de la base de datos; área de Sistemas de la UFPS |
 | Autor | Kevin David Zorro Hernández, practicante de Ingeniería de Sistemas |
 | Revisión | Ing. Arturo Zambrano Contreras, jefe inmediato |
@@ -28,6 +28,7 @@ lang: es-CO
 | Versión | Fecha | Autor | Cambios |
 |---|---|---|---|
 | 1.0 | 30/11/2026 | Kevin David Zorro Hernández | Primera versión, escrita a partir de las migraciones y el código de la plataforma. |
+| 1.1 | 01/12/2026 | Kevin David Zorro Hernández | Cifras corregidas (73 migraciones, 64 tablas) y comprobadas contra una base migrada. Las copias automáticas y la restauración completa remiten al manual de operación; crear migraciones, al manual del desarrollador. |
 
 ## Cómo mantener este manual al día
 
@@ -45,15 +46,15 @@ El manual cubre:
 
 - La arquitectura de la base y su relación con el servidor de la aplicación.
 - La conexión desde el servidor y desde un equipo de trabajo.
-- El modelo de datos: diagramas entidad-relación por módulo y diccionario de las 62 tablas.
+- El modelo de datos: diagramas entidad-relación por módulo y diccionario de las tablas.
 - Los valores permitidos de los estados y las reglas que la base hace cumplir por sí sola.
-- Las migraciones: cómo se aplican, cómo se crea una nueva y cómo se revierte.
-- Las copias de seguridad y la restauración.
+- Las migraciones, vistas desde la base.
+- La copia manual de la base y la restauración en una base de prueba.
 - La limpieza de los datos de demostración y el paso a datos reales.
 - La integración con la base institucional, que está pendiente con el área de Sistemas.
 - El mantenimiento rutinario y la solución de problemas.
 
-No cubre la instalación del servidor de la aplicación (PHP, Nginx, `nativo.sh`), que está en `docs/despliegue-nativo.md`, ni el uso de las pantallas, que está en el manual de usuario del administrador.
+No cubre la instalación del servidor de la aplicación (*Manual técnico de instalación y despliegue*), las copias automáticas y la restauración completa (*Manual de operación y soporte*, capítulo 10), cómo programar una migración nueva (*Manual del desarrollador*) ni el uso de las pantallas (manuales de usuario).
 
 ## 1.3 Público objetivo
 
@@ -69,8 +70,8 @@ El manual está escrito para el ingeniero que administra el servidor y para el p
 | 5. Modelo de datos | Diagramas entidad-relación y diccionario de datos por módulo. |
 | 6. Estados y valores permitidos | Qué significa cada valor de las columnas de estado y tipo. |
 | 7. Reglas que protege la base | Restricciones y qué no se debe editar a mano. |
-| 8. Migraciones | Aplicar, crear y revertir cambios de estructura. |
-| 9. Copias de seguridad y restauración | Cómo se hacen, dónde quedan y cómo se restauran. |
+| 8. Migraciones | Qué son y lo que hay que saber desde la base. |
+| 9. Copias de la base | Copia manual y restauración en una base de prueba. |
 | 10. Datos de demostración y paso a datos reales | Qué crea la demostración y cómo se limpia. |
 | 11. Integración con datos institucionales | Estado actual y propuesta con `postgres_fdw`. |
 | 12. Mantenimiento y solución de problemas | Tareas rutinarias y errores frecuentes. |
@@ -128,7 +129,7 @@ labSCPreApp (172.18.223.17)
 
 La base guarda **todos los datos** de la plataforma: cuentas, roles, solicitudes, preparaciones, evaluaciones, inventario, formatos de confidencialidad (sus datos, no el PDF), bitácora y contenido de la portada. También guarda las sesiones abiertas, la caché y la cola de correos, porque la aplicación está configurada así (`SESSION_DRIVER`, `CACHE_STORE` y `QUEUE_CONNECTION` en `database`).
 
-La base **no** guarda archivos. Las fotos y videos de la portada están en `storage/app/public` y los formatos de confidencialidad firmados en `storage/app/private`, ambos en el servidor de la aplicación. Las columnas como `imagen`, `video` o `archivo_firmado_path` guardan solo la ruta relativa del archivo. Una copia de seguridad completa necesita la base **y** esas dos carpetas (capítulo 9).
+La base **no** guarda archivos. Las fotos y videos de la portada están en `storage/app/public` y los formatos de confidencialidad firmados en `storage/app/private`, ambos en el servidor de la aplicación. Las columnas como `imagen`, `video` o `archivo_firmado_path` guardan solo la ruta relativa del archivo. Una copia de seguridad completa necesita la base **y** esas dos carpetas; `./nativo.sh copia` guarda las tres cosas (*Manual de operación y soporte*, capítulo 10).
 
 ## 3.3 Reglas de diseño que conviene conocer
 
@@ -204,11 +205,11 @@ Cualquier cliente de PostgreSQL sirve (DBeaver, pgAdmin, DataGrip). Con el túne
 | `DB_PASSWORD` | (secreto) | Su contraseña. |
 | `DB_DUENO_USUARIO`, `DB_DUENO_CONTRASENA` | vacías | Dueño de las tablas, si se separa del usuario de la aplicación (sección 13.3). Vacías: todo corre con `DB_USERNAME`. |
 
-Después de cambiar el `.env`, ejecute `php artisan optimize`, porque la configuración queda en caché.
+Después de cambiar el `.env`, ejecute `php artisan optimize`, porque la configuración queda en caché. El resto de variables está en el *Manual técnico de instalación y despliegue*, capítulo 6.
 
 # 5. Modelo de datos
 
-La base tiene 62 tablas, agrupadas aquí en ocho módulos. El diagrama general muestra cómo se relacionan los módulos; después, cada módulo tiene su diagrama entidad-relación con las columnas y su diccionario de datos.
+La base tiene 64 tablas. El diccionario describe 63, agrupadas en ocho módulos; se omite `cache_locks`, interna de Laravel. El diagrama general muestra cómo se relacionan los módulos; después, cada módulo tiene su diagrama entidad-relación con las columnas y su diccionario de datos.
 
 **Cómo leer los diagramas.** Cada caja es una tabla, con su nombre en rojo. `PK` marca la llave primaria, `FK` una llave foránea y `NN` una columna que no admite nulos. Las líneas van de la tabla hija a la tabla padre: la pata de gallo (tres rayas) está del lado de "muchos"; dos rayas del lado padre indican que la relación es obligatoria, y un círculo, que es opcional (la llave foránea admite nulo). Las cajas grises punteadas son tablas de otro módulo. En el diagrama general se omiten la mayoría de las líneas hacia `users`, porque casi todas las tablas tienen alguna.
 
@@ -290,68 +291,24 @@ Para dar una contraseña o crear el primer ADMIN, use la consola: `php artisan u
 
 La estructura de la base no se cambia con SQL a mano: se cambia con **migraciones**, archivos PHP de `database/migrations/` que se aplican en orden por la fecha de su nombre. La tabla `migrations` registra cuáles ya se aplicaron, así que cada una corre una sola vez. Así, cualquier copia de la base (desarrollo, pruebas, sandbox, producción) llega exactamente a la misma estructura.
 
-## 8.2 Ver el estado
+## 8.2 Lo que hay que saber desde la base
 
-```bash
-cd /var/www/laboratorio
-php artisan migrate:status
-```
+- **No cambie la estructura con SQL a mano.** La tabla `migrations` dejaría de describir la base y la siguiente actualización podría fallar.
+- `php artisan migrate:status` muestra cada migración como `Ran` o `Pending`. En el sandbox deben estar las 73 en `Ran`.
+- Las migraciones nuevas las aplica `./nativo.sh actualizar`, después de hacer una copia (*Manual técnico de instalación y despliegue*, capítulo 9). Revertirlas está en el capítulo 10 de ese manual.
+- **Nunca** ejecute `migrate:fresh`, `migrate:refresh`, `migrate:reset`, `db:wipe` ni `db:seed` sin `--class` en el servidor: borran las tablas o cargan datos de prueba. El único seeder del servidor es `RolSeeder`, y lo corre `nativo.sh`.
+- Algunas migraciones pierden datos al revertirse y lo dicen en un comentario de su método `down()`. Por ejemplo, revertir `permite_hasta_tres_salas_por_preparacion` deja una sola sala por preparación. Ante la duda, restaure una copia en lugar de revertir.
+- Una migración nueva la programa un desarrollador en su equipo (*Manual del desarrollador*, capítulo 6). Si agrega o cambia una tabla, hay que actualizar `docs/manual-base-de-datos/herramientas/esquema.py` y regenerar el diccionario.
 
-Cada migración aparece como `Ran` (aplicada) o `Pending` (pendiente). En el sandbox, hoy deben estar las 75 en `Ran`.
+# 9. Copias de la base
 
-## 8.3 Aplicar migraciones nuevas
+La copia diaria de la aplicación (`./nativo.sh copia`: base, archivos públicos y privados, con sumas de verificación), cómo activarla, sacarla del servidor, comprobarla y restaurarla está en el *Manual de operación y soporte*, capítulo 10. Este capítulo trae solo lo propio de la base.
 
-Las aplica `./nativo.sh actualizar`, que además trae el código, hace una copia de la base antes de migrar, instala dependencias y limpia la caché. **Es la forma recomendada.** Si necesita aplicarlas solas:
+*Importante:* hoy las copias quedan en el mismo servidor de la aplicación. Falta que el área de Sistemas programe una copia en `172.18.222.232` o fuera de ambos servidores (pendiente P-03; el ingeniero lo aceptó). Para ella sirve el `pg_dump` de la sección 9.2, corrido desde el cron del usuario `postgres`.
 
-```bash
-./nativo.sh copia                 # primero una copia
-php artisan migrate --force       # --force porque el entorno es de producción
-```
+## 9.1 Dónde quedan
 
-*Importante:* nunca ejecute `php artisan migrate:fresh`, `migrate:refresh`, `migrate:reset` ni `db:wipe` en el sandbox ni en producción: **borran todas las tablas**. Tampoco `php artisan db:seed` sin `--class`: cargaría los datos de prueba de desarrollo. El único seeder que se corre en el servidor es `RolSeeder`, y ya lo corre `nativo.sh`.
-
-## 8.4 Crear una migración nueva
-
-Lo hace un desarrollador en su equipo, nunca en el servidor:
-
-```bash
-php artisan make:migration agrega_<lo_que_hace>
-```
-
-Reglas del proyecto:
-
-- **Nunca edite una migración que ya se aplicó** en algún entorno: cree una nueva que haga el cambio.
-- Nombres en español, que digan qué hace (`agrega_las_observaciones_de_aprobacion`).
-- Llave foránea con regla explícita: `restrictOnDelete()` si borrar el padre rompería la historia, `cascadeOnDelete()` si el hijo no tiene sentido sin él.
-- Índice en las columnas por las que se filtra.
-- Si la migración también mueve datos, que funcione con la base que ya tiene datos.
-- Después de crearla, actualice `docs/manual-base-de-datos/herramientas/esquema.py` y regenere el diccionario.
-
-## 8.5 Revertir la última migración
-
-```bash
-./nativo.sh copia
-php artisan migrate:rollback --step=1 --force
-```
-
-*Importante:* algunas migraciones pierden datos al revertirse, y lo dicen en un comentario de su método `down()`. Por ejemplo, revertir `permite_hasta_tres_salas_por_preparacion` deja una sola sala por preparación. Ante la duda, restaure la copia (capítulo 9) en lugar de revertir.
-
-# 9. Copias de seguridad y restauración
-
-## 9.1 La copia automática
-
-`./nativo.sh copia` guarda, en `DIRECTORIO_COPIAS/AAAA-MM-DD_HHMM/`:
-
-| Archivo | Contenido |
-|---|---|
-| `base-de-datos.dump` | Volcado de la base con `pg_dump --format=custom`. |
-| `archivos-publicos.tar.gz` | `storage/app/public` (fotos y videos de la portada). |
-| `archivos-privados.tar.gz` | `storage/app/private` (formatos de confidencialidad firmados). |
-| `SHA256SUMS` | Sumas para comprobar que los archivos no se dañaron. |
-
-El cron instalado por `./nativo.sh cron` la ejecuta todos los días a las 02:30 **si `DIRECTORIO_COPIAS` está definido en el `.env`**, y borra las copias de más de `COPIAS_RETENCION_DIAS` días (14 por defecto). `./nativo.sh actualizar` también hace una antes de migrar.
-
-*Importante:* hoy las copias quedan en el mismo servidor de la aplicación. Si ese servidor se pierde, se pierden con él. Está pendiente que el área de Sistemas programe además una copia de la base en `172.18.222.232` o fuera de ambos servidores (el ingeniero lo aceptó).
+En `DIRECTORIO_COPIAS/AAAA-MM-DD_HHMM/` del servidor de la aplicación, con la base en `base-de-datos.dump` (formato `pg_dump --format=custom`). El `.env` (con `APP_KEY`) **no** está en la copia: sin la misma `APP_KEY`, los documentos de identidad restaurados no se pueden leer.
 
 ## 9.2 Copia manual de la base
 
@@ -360,46 +317,18 @@ pg_dump --format=custom --no-owner -h 172.18.222.232 -U testlab -d laboratorio \
   -f laboratorio_$(date +%F_%H%M).dump
 ```
 
-## 9.3 Comprobar una copia
+La versión de `pg_dump` debe ser igual o mayor que la del servidor PostgreSQL.
 
-```bash
-cd <DIRECTORIO_COPIAS>/<AAAA-MM-DD_HHMM>
-sha256sum -c SHA256SUMS            # los tres deben decir OK
-pg_restore --list base-de-datos.dump | head   # lista el contenido sin restaurar nada
-```
+## 9.3 Restaurar en una base de prueba
 
-Una copia que nunca se ha restaurado no está probada. Se recomienda restaurarla una vez por semestre en una base de prueba (sección 9.5).
-
-## 9.4 Restaurar
-
-1. Ponga la plataforma en mantenimiento para que nadie escriba: `php artisan down`.
-2. Restaure la base:
-
-   ```bash
-   pg_restore --no-owner --clean --if-exists -h 172.18.222.232 -U testlab -d laboratorio base-de-datos.dump
-   ```
-
-3. Restaure los archivos:
-
-   ```bash
-   cd /var/www/laboratorio
-   tar -xzf <copia>/archivos-publicos.tar.gz -C storage/app/public
-   tar -xzf <copia>/archivos-privados.tar.gz -C storage/app/private
-   ```
-
-4. Compruebe que no quedan migraciones pendientes: `php artisan migrate:status`. Si la copia es anterior a una migración, aplíquela con `php artisan migrate --force`.
-5. Limpie la caché y vuelva a abrir: `php artisan optimize` y `php artisan up`.
-
-*Importante:* el `.env` (sobre todo `APP_KEY`) **no** está en la copia. Guárdelo aparte, en un lugar seguro. Sin la misma `APP_KEY`, los documentos de identidad restaurados no se pueden leer.
-
-## 9.5 Restaurar en una base de prueba
-
-Para probar una copia sin tocar la base real, pida al administrador de PostgreSQL una base vacía (por ejemplo `laboratorio_prueba`) y restaure ahí, cambiando solo `-d`:
+Para probar una copia, o una migración que transforma datos, sin tocar la base real, pida al administrador de PostgreSQL una base vacía (por ejemplo `laboratorio_prueba`) y restaure ahí:
 
 ```bash
 pg_restore --no-owner -h 172.18.222.232 -U testlab -d laboratorio_prueba base-de-datos.dump
 psql -h 172.18.222.232 -U testlab -d laboratorio_prueba -c "SELECT count(*) FROM users;"
 ```
+
+Una copia que nunca se ha restaurado no está probada: hágalo una vez por semestre.
 
 # 10. Datos de demostración y paso a datos reales
 
@@ -441,7 +370,7 @@ Los datos de demostración se deben borrar **antes** de que entren datos reales.
 
 ## 10.3 Lista de verificación antes de abrir con datos reales
 
-1. Copia hecha y comprobada (sección 9.3).
+1. Copia hecha y comprobada (*Manual de operación y soporte*, sección 10.5).
 2. Datos de demostración limpios (sección 10.2).
 3. Revisar cuentas creadas a mano durante las pruebas: `SELECT id, nombre, email, origen FROM users ORDER BY id;`. Las que no correspondan a personas reales se deshabilitan desde el panel (no se borran).
 4. Confirmar que hay al menos un ADMIN real con contraseña.
@@ -588,7 +517,7 @@ Funciona tal cual si Divisist es PostgreSQL. Si es otro motor, el mismo esquema 
 | Tarea | Frecuencia | Cómo |
 |---|---|---|
 | Revisar que se hacen las copias | Semanal | `ls <DIRECTORIO_COPIAS>`; debe haber una por día. |
-| Probar una restauración | Semestral | Sección 9.5. |
+| Probar una restauración | Semestral | Sección 9.3. |
 | Revisar correos fallidos | Semanal | `SELECT id, failed_at, left(exception, 200) FROM failed_jobs ORDER BY failed_at DESC;` Para reintentar: `php artisan queue:retry all`. |
 | Revisar el tamaño de la base | Semestral | Anexo A. |
 | Depurar datos de más de dos periodos | Semestral | Desde el panel del ADMIN (Depuración), nunca con SQL. |
@@ -608,7 +537,7 @@ Las tablas `sessions` y `cache` se pueden vaciar si crecen o tienen datos corrup
 | `violates foreign key constraint` al borrar | El registro tiene historia (RESTRICT). | Desactivarlo (`activo = false` o deshabilitar la cuenta) desde el panel. |
 | Una migración falla con «Hay correos repetidos que solo difieren en mayúsculas» | Dos cuentas con el mismo correo. | Unificar las cuentas y repetir la migración. |
 | Los documentos de identidad salen como error al abrir un usuario | Cambió `APP_KEY`. | Restaurar el `.env` con la `APP_KEY` original. |
-| Los correos no salen | El cron no corre la cola, o el correo de la cuenta cambió de contraseña. | `SELECT count(*) FROM jobs;` debería bajar a 0; revisar `failed_jobs` y `storage/logs/laravel.log`. |
+| Los correos no salen | El cron no corre la cola, o el correo de la cuenta cambió de contraseña. | `SELECT count(*) FROM jobs;` debería bajar a 0; revisar `failed_jobs` y el registro del día, `storage/logs/laravel-AAAA-MM-DD.log`. |
 
 # 13. Seguridad y datos personales
 
@@ -669,7 +598,7 @@ ALTER DEFAULT PRIVILEGES FOR ROLE testlab IN SCHEMA public GRANT SELECT ON TABLE
 |---|---|
 | Servidor de la base, `pg_hba.conf`, extensiones, copias en `172.18.222.232` | Área de Sistemas de la UFPS / ingeniero a cargo del servidor. |
 | Acceso a Divisist y estructura de la vista institucional | Área de Sistemas de la UFPS. |
-| Dudas sobre el código o el modelo de datos | Kevin David Zorro Hernández (desarrollador), y el repositorio `KevinZorro/practicasProfecionales` (`CLAUDE.md`, `docs/decisions/`). |
+| Dudas sobre el código o el modelo de datos | Quien mantenga el código, con el *Manual del desarrollador*, `CLAUDE.md` y `docs/decisions/`. |
 
 # Anexo A. Consultas SQL útiles
 

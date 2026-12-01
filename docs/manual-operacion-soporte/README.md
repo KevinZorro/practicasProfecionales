@@ -1,15 +1,6 @@
 # Manual de operación y soporte
 
 - `manual-de-operacion-y-soporte.md`: la fuente. Se edita aquí.
-- `manual-de-operacion-y-soporte.pdf`: la versión para entregar, generada a partir de la fuente.
+- `.docx` y `.pdf`: generados a partir de la fuente. El Word y el PDF se generan con `python3 docs/manuales/construir.py` (ver `docs/manuales/README.md`); no se editan a mano.
 
-Es para el área de sistemas: operar la plataforma instalada sin Docker (`nativo.sh`) sin depender de quien la desarrolló. Sigue la estructura de ISO/IEC/IEEE 26514, como el manual del administrador. Cuando cambie el servidor, la cuenta de correo, las copias o un comando, actualiza la sección, sube la versión y anota el cambio en «Control de versiones».
-
-Para regenerar un Word sencillo desde la fuente:
-
-```bash
-cd docs/manual-operacion-soporte
-pandoc manual-de-operacion-y-soporte.md --toc -o manual.docx
-```
-
-Luego se abre en Word o LibreOffice, se actualiza el índice y se exporta a PDF.
+Operar la plataforma instalada sin Docker: servicios, registros, cola y cron, correo, copias y restauración, dominio y `https`, y «si pasa X, haga Y». Cuando cambie el servidor, la cuenta de correo, las copias o un comando, actualice la sección, suba la versión y anote el cambio en «Control de versiones».
