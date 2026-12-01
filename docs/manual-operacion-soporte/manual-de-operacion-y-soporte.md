@@ -2,7 +2,7 @@
 title: "Manual de operación y soporte"
 subtitle: "Plataforma del Laboratorio de Simulación Clínica"
 organizacion: "Facultad de Ciencias de la Salud · Universidad Francisco de Paula Santander"
-version: "1.1"
+version: "1.2"
 fecha: "1 de diciembre de 2026"
 lang: es-CO
 ---
@@ -29,6 +29,7 @@ lang: es-CO
 |---|---|---|---|
 | 1.0 | 30/11/2026 | Kevin David Zorro Hernández | Primera versión, escrita a partir del código, de `nativo.sh` y de la instalación del servidor del laboratorio. |
 | 1.1 | 01/12/2026 | Kevin David Zorro Hernández | Sin repeticiones con el manual de instalación (variables del `.env`, permisos, túnel) ni con el documento de pendientes. El código ya no se da por alojado en GitHub. |
+| 1.2 | 01/12/2026 | Kevin David Zorro Hernández | Se aclara que hoy la base solo tiene datos de prueba y qué pasa con el correo cuando el practicante revoque su contraseña de aplicación. |
 
 ## Cómo mantener este manual al día
 
@@ -387,7 +388,7 @@ Solicitud aprobada, rechazada, sala asignada, sesión reprogramada, sustitución
 
 ## 9.2 Configuración actual
 
-Hoy el correo sale por SMTP de Gmail, con la **cuenta personal del practicante** y una contraseña de aplicación de Google. Funciona, pero es una solución provisional: si esa cuenta cambia la contraseña de aplicación o se cierra, los correos dejan de salir. **Hay que pasarlo a una cuenta institucional** (sección 9.3).
+Hoy el correo sale por SMTP de Gmail, con la **cuenta personal del practicante** y una contraseña de aplicación de Google. Funciona, pero es una solución provisional: si esa cuenta cambia la contraseña de aplicación o se cierra, los correos dejan de salir. **El practicante revocará esa contraseña después de la entrega**: desde ese momento la plataforma no envía correos hasta que se configure una cuenta de la UFPS (sección 9.3). Mientras tanto se puede poner `MAIL_MAILER=log` (sección 9.4).
 
 Las variables están en el `.env`:
 
@@ -458,7 +459,7 @@ Si hay que detener el envío (por ejemplo, la cuenta fue bloqueada), ponga `MAIL
 | Archivos subidos | `storage/app/public` y `storage/app/private` | `tar` (lo hace `nativo.sh copia`) |
 | El `.env` | `/var/www/laboratorio/.env` | A mano, una vez y cada vez que cambie |
 
-*Importante:* **el `.env` no entra en la copia.** Guárdelo aparte, como explica el capítulo 1 del acta de entrega: sin su `APP_KEY`, los documentos cifrados de una copia no se pueden leer.
+*Nota:* **el `.env` no entra en la copia.** Hoy la base solo tiene datos de prueba, así que perderlo no cuesta datos. Cuando haya datos reales, guarde una copia del `.env` aparte de las copias de la base y **no cambie nunca su `APP_KEY`**: con ella se cifran los documentos de identidad, y sin la misma clave los de una copia restaurada no se pueden leer.
 
 ## 10.2 Estado actual
 
@@ -665,7 +666,7 @@ Hoy los ADMIN son Kevin David Zorro Hernández y el Ing. Arturo Zambrano Contrer
 
 ## 13.4 Al empezar a usar datos reales
 
-Mientras se pruebe la plataforma existen **datos de demostración** (cuentas, materias, salas y solicitudes con la marca `DEMO-` o `[Demo]`). Antes de cargar usuarios y datos reales, bórrelos:
+**Hoy todos los datos de la plataforma son de prueba.** Los de demostración (cuentas, materias, salas y solicitudes con la marca `DEMO-` o `[Demo]`) se borran con un comando antes de cargar usuarios y datos reales:
 
 ```bash
 $ php artisan demo:preparar --limpiar --en-produccion

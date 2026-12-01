@@ -181,7 +181,7 @@ Cada ficha dice qué falta, por qué no se pudo cerrar durante la práctica, qui
 
 1. Definir `DIRECTORIO_COPIAS` en el `.env` del servidor de aplicación, o programar `pg_dump` en el servidor de base de datos.
 2. Copiar las copias a otra máquina (ADR 0007). Contienen datos personales (Ley 1581): carpeta de acceso restringido.
-3. **Guardar el `.env` aparte de las copias**, como dice el capítulo 1 del acta de entrega.
+3. **Guardar el `.env` aparte de las copias** y no cambiar su `APP_KEY` (manual de operación, sección 10.1).
 4. Hacer una restauración de prueba. Una copia que no se ha restaurado nunca no es una copia confiable.
 
 ## P-04. Correo institucional para los envíos (no-reply)

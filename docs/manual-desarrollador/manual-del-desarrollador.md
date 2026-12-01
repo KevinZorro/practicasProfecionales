@@ -57,7 +57,7 @@ Se asume que el lector programa en PHP y conoce lo básico de Git y SQL. No se a
 
 # 3. Tomar posesión del código
 
-El código se entregó en un archivo `.zip` que contiene el código fuente y un *bundle* de Git con todo el historial (acta de entrega, sección 3). El repositorio original está en la cuenta personal de GitHub del autor (`KevinZorro/practicasProfecionales`, público). Lo recomendable es que la universidad tenga su propio repositorio y deje de depender de esa cuenta.
+El código se entregó en un archivo `.zip` que contiene el código fuente y un *bundle* de Git con todo el historial (acta de entrega, sección 2). El repositorio original está en la cuenta personal de GitHub del autor (`KevinZorro/practicasProfecionales`, público). Lo recomendable es que la universidad tenga su propio repositorio y deje de depender de esa cuenta.
 
 ## 3.1 Recuperar el repositorio desde el bundle
 
